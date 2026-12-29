@@ -8,7 +8,15 @@ const leaderboard = (() => {
   const headers={apikey:key,'Content-Type':'application/json'};
   if(token)headers.Authorization='Bearer '+token;
   const response=await fetch(url+path,{method:'POST',headers,body:JSON.stringify(body),signal:AbortSignal.timeout(20000)});
-  if(!response.ok)throw Object.assign(new Error('Request failed'),{status:response.status});
+  if(!response.ok){
+   let details;
+   try{details=await response.json()}catch{ /* Some network errors have no JSON body. */ }
+   const code=details?.error_code||details?.code;
+   const message=details?.msg||details?.message||details?.error_description||'';
+   const taken=path==='/auth/v1/signup'&&response.status>=400&&response.status<500&&
+    (code==='user_already_exists'||code==='email_exists'||/^(user|email)( is)? already (registered|exists)\.?$/i.test(message));
+   throw Object.assign(new Error('Request failed'),{status:response.status,taken});
+  }
   return response.status===204?null:response.json();
  }
  let loadId=0;
@@ -53,6 +61,7 @@ const leaderboard = (() => {
  dialog.oncancel=e=>e.preventDefault();
  dialog.onclose=()=>{form.reset();requireLogin()};
  byId('authSwitch').onclick=()=>{
+  username.ariaInvalid='false';
   signup=!signup;
   byId('accountTitle').textContent=signup?'Create your account':'Sign in to play';
   byId('authSubmit').textContent=signup?'Register':'Sign in';
@@ -63,11 +72,19 @@ const leaderboard = (() => {
   byId('accountError').textContent='';
   byId('username').focus();
  };
+ const username=byId('username');
+ username.oninput=()=>{
+  if(username.ariaInvalid==='true'){
+   username.ariaInvalid='false';
+   byId('accountError').textContent='';
+  }
+ };
  form.onsubmit=async e=>{
   e.preventDefault();
   if(busy)return;
   busy=true;
-  const name=byId('username').value.toLowerCase();
+  username.ariaInvalid='false';
+  const name=username.value.toLowerCase();
 
   const error=byId('accountError');
   const buttons=dialog.querySelectorAll('button');
@@ -84,6 +101,14 @@ const leaderboard = (() => {
    dialog.close();
    byId('start').focus({preventScroll:true});
   }catch(err){
+   if(signup&&err.taken&&err.status!==429){
+    if(username.value.toLowerCase()!==name)return;
+    error.textContent='Username already taken. Choose another username or sign in.';
+    username.ariaInvalid='true';
+    username.focus();
+    username.select();
+    return;
+   }
    error.textContent=err.status===429?'Too many attempts. Please wait before retrying.':
     signup?'Registration failed. Check your connection or try another username.':'Sign-in failed. Check your connection, username and password.';
   }finally{busy=false;buttons.forEach(b=>b.disabled=false)}
