@@ -78,7 +78,7 @@ function hud(){
  weaponTimers();
  put('status',g.paused?'Paused':!g.started?'Ready':g.hit?'Cleared':'Playing');
  $('status').style.setProperty('--dot',g.paused?'#eaa623':'#0eb182');
- put('level',pad(g.level-(g.hit?1:0)));put('balls',g.count+' / 5');put('clones',g.clones);put('hits',g.wins);
+ put('level',pad(g.level-(g.hit?1:0)));put('balls',g.count+' / 5');put('clones',g.clones);put('hits',g.wins);put('points',g.score);
  put('time',pad(Math.floor(g.elapsed/60))+':'+pad(Math.floor(g.elapsed%60)));
  put('updates',net.updates.toLocaleString());put('value',net.updates?clamp(net.a[3][0],-1,1).toFixed(3):'—');
  put('rate',rate(g).toFixed(2)+'×');put('s8','×'+g.boosts);
@@ -204,7 +204,24 @@ function chart(){
  $('chart').onpointermove=e=>{let i=Math.round((e.offsetX-35)/(x(1)-35));showTip(e,xs[i]?'Level '+(first+i+1)+'\nSurvival  '+fmt(xs[i]):'')};
  $('chart').onpointerleave=()=>tip.hidden=true;
 }
-function start(){g.started=1;g.paused=0;document.activeElement.blur();hud()}
+let opening=false;
+async function start(){
+ if(opening)return;
+ if(!g.started){
+  opening=true;
+  const seed=leaderboard.begin();
+  if(seed){
+   const value=await seed;
+   opening=false;
+   if(value===null){held.clear();g.keys=0;return}
+   const keys=g.keys;
+   Object.assign(g,newGame(value));reset_game(g);g.keys=keys;
+  }
+  opening=false;
+ }
+ g.started=1;g.paused=+(document.hidden||!!document.querySelector('dialog[open]'));
+ if(!g.paused)document.activeElement.blur();
+ hud()}
 function pause(){held.clear();g.keys=0;g.paused=g.started;hud()}
 $('start').onclick=start;
 $('help').onclick=()=>{pause();$('guide').showModal()};
@@ -218,7 +235,7 @@ function syncKeys(){
  for(const code of held)g.keys|=movement[code];
 }
 window.addEventListener('keydown',e=>{
- if($('guide').open||e.metaKey||e.ctrlKey||e.altKey)return;
+ if(document.querySelector('dialog[open]')||e.metaKey||e.ctrlKey||e.altKey)return;
  if(e.code==='KeyP'&&g.started){
   e.preventDefault();
   if(!e.repeat)g.paused?start():pause();
@@ -227,18 +244,19 @@ window.addEventListener('keydown',e=>{
   if(e.repeat||g.paused)return;
   if(!g.started)start();
   held.add(e.code);syncKeys();
- }else if(e.code==='Space'&&g.started&&!g.paused){e.preventDefault();if(!g.respawn&&!e.repeat)cycle(g)}
+ }else if(e.code==='Space'&&g.started&&!g.paused){e.preventDefault();if(!g.respawn&&!e.repeat){cycle(g);leaderboard.cycled()}}
 });
 window.addEventListener('keyup',e=>{if(held.delete(e.code))syncKeys()});
 window.addEventListener('blur',pause);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
-let last=performance.now(),acc=0,uiTime=0;
+let previousScore=0,last=performance.now(),acc=0,uiTime=0;
 function frame(t){
  acc+=clamp((t-last)/1000,0,.1);last=t;
  if(g.started&&!g.paused){
   while(acc>=STEP){
-   let level=g.level;update(g,STEP);acc-=STEP;
-   if(level!==g.level){records.push(g.elapsed);chart();hud()}
+   let level=g.level,playing=!g.respawn;update(g,STEP);acc-=STEP;
+   if(playing)leaderboard.step(g);
+   if(level!==g.level){put('clear','Level cleared!  +'+(g.score-previousScore));previousScore=g.score;records.push(g.elapsed);chart();hud()}
   }
   paint();
   if(t-uiTime>=48){hud();network();uiTime=t}

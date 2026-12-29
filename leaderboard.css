@@ -1,0 +1,48 @@
+#leaderboard{width:680px;max-width:95vw;max-height:90vh;padding:0;overflow:hidden}
+#leaderboard[open]{display:flex;flex-direction:column}
+#leaderboard h2{padding:18px 20px}
+#leaderboard button{font-size:13px}
+#leaderboard .wrap{overflow:auto;min-height:90px}
+#leaderboard table{border-collapse:collapse;width:100%;font-size:14px;text-align:right}
+#leaderboard :is(th,td){padding:11px 14px;border-bottom:1px solid var(--line)}
+#leaderboard th{position:sticky;top:0;background:#f2f5fa;color:var(--muted);font-size:12px}
+#leaderboard :is(th,td):nth-child(2){text-align:left;overflow-wrap:anywhere}
+#leaderboard td:last-child{font-weight:700;color:var(--blue)}
+#leaderboard td:first-child{color:var(--muted)}
+#leaderboard tbody tr:nth-child(even){background:#fafbff}
+#leaderboard tbody tr.mine{background:#e5efff}
+#boardMessage{margin:16px;text-align:center;color:var(--muted)}
+@media(max-width:570px){
+ #leaderboard :is(th,td){padding:8px 5px;font-size:11px}
+ #leaderboard h2{padding:12px;font-size:18px}
+ .hud div:first-child{padding-right:2%}.hud label{letter-spacing:0}
+ nav{flex-wrap:wrap;height:auto;padding:8px 0}
+}
+#accountRow{display:flex;align-items:center;gap:10px;padding:9px 4%;background:#f8faff;border-bottom:1px solid var(--line);font-size:12px;color:var(--muted)}
+#accountRow button{font-size:12px;padding:6px 10px;flex:none}
+#accountName{overflow-wrap:anywhere;color:var(--blue)}
+#sync{margin-left:auto;text-align:right}
+#account{width:395px}
+#account label{display:block;font-weight:600;margin:12px 0}
+#account input{display:block;margin-top:4px;width:100%;border:1px solid #bbc9e1;border-radius:8px;padding:11px;font:inherit}
+#account button[type=submit]:first-child{background:var(--blue);color:white}
+#accountError{color:#ad263a;font-size:13px}
+#account small{display:block;margin-top:6px}
+#account .row button{flex:1}
+#account button:disabled{opacity:.5}
+#points{overflow-wrap:anywhere}
+@media(max-width:470px){.hud{padding:10px 5px;gap:2px}.hud b{font-size:13px}.hud label{font-size:8px}}
+
+.brand{display:grid;gap:3px;white-space:nowrap}
+.brand>div{display:flex;align-items:center;gap:10px}
+.brand small{font:500 12px/1.25 Arial,sans-serif;color:#536580}
+@media(max-width:720px){
+ nav{height:auto;flex-wrap:wrap;padding:10px 0;gap:7px}
+ .brand small{font-size:11px}
+ nav button{font-size:12px;padding:8px}
+}
+@media(max-width:560px){
+ .brand{flex:1 1 calc(100% - 40px)}
+ #showBoard{margin-left:35px}
+ nav .pushHelp{margin-left:0}
+}

@@ -15,7 +15,7 @@ const BOOST=8;
 const ITEMS=9;
 
 function newBall(){return {ball:vec(),old:vec(),velocity:vec(),goal:vec(),history:matrix(32,24),prev:arr(24),damageCost:0,dash:0,dashWait:0,buff:0,think:0,cursor:0,used:0,hp:0,maxhp:0,power:0,contact:0,example:0,alive:0}}
-function newGame(seed){return {player:vec(),face:vec(),pv:vec(),bots:arr(5,newBall),shots:[],items:arr(9,()=>({p:vec(),life:0})),boosts:0,store:arr(4),delay:arr(4),elapsed:0,respawn:0,n:0,weapon:0,wins:0,score:0,best:0,keys:0,started:0,paused:0,hit:0,level:0,count:0,clones:0,rng:seed}}
+function newGame(seed){return {player:vec(),face:vec(),pv:vec(),bots:arr(5,newBall),shots:[],items:arr(9,()=>({p:vec(),life:0})),boosts:0,store:arr(4),delay:arr(4),elapsed:0,respawn:0,n:0,weapon:0,wins:0,score:0,levelKills:0,tipKills:0,keys:0,started:0,paused:0,hit:0,level:0,count:0,clones:0,rng:seed}}
 const units=[24,8,5,1], net={w:arr(3,()=>matrix(8,25)),delta:arr(3,()=>matrix(8,25)),a:matrix(4,24),flash:0,loss:0,updates:0,run:0};
 function add(a,b) {return vec(a.x+b.x,a.y+b.y);}
 function sub(a,b) {return vec(a.x-b.x,a.y-b.y);}
@@ -156,7 +156,7 @@ function reset_game(g) {
     if(!g.level)g.level=1;
     g.player=vec(560,310);g.face=vec(1,0);
     g.elapsed=g.respawn=0;
-    g.score=g.hit=g.n=g.clones=g.count=0;
+    g.levelKills=g.tipKills=g.hit=g.n=g.clones=g.count=0;
     for(let i=0;i<MAX_BALLS;i++)g.bots[i].alive=0;
     spawn_ball(g,vec(1000,150+320*random01(g)));
     for(let i=0;i<4;i++)g.delay[i]=.30;
@@ -298,7 +298,13 @@ function evade(g,b) {
 }
 function finish(g,b,reason) {
     feedback(g,b,1,0);b.alive=0;g.wins++;
-    if(--g.count==0){g.hit=reason;g.respawn=1.05;g.level++;}
+    g.levelKills++;
+    if(reason===1)g.tipKills++;
+    if(--g.count==0){
+        g.hit=reason;g.respawn=1.05;g.level++;
+        const bonus=1+.25*g.tipKills/g.levelKills;
+        g.score+=Math.round(1000*bonus/(g.levelKills*(1+g.elapsed/30)));
+    }
 }
 function damage(g,b,reason) {
     if(reason==2 && b.power==5) return;
@@ -360,8 +366,7 @@ function update(g,dt) {
         if(g.respawn<=0) {++net.run;reset_game(g);}
         return;
     }
-    g.elapsed+=dt;g.score=Math.floor(g.elapsed*10);
-    if(g.score>g.best) g.best=g.score;
+    g.elapsed+=dt;
     let before=g.player;
     let dir=vec(!!(g.keys&2)-!!(g.keys&1),!!(g.keys&8)-!!(g.keys&4));
     if(sq(dir)>0) {
