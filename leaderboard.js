@@ -53,17 +53,30 @@ const leaderboard = (() => {
  const msg=text=>byId('sync').textContent=text;
  const dialog=byId('account'),form=byId('authForm');
  let lastVerified=0,session=null,ticket=null,queue=Promise.resolve(),moves=[],cycles=0,failed=false,busy=false,signup=false;
- function requireLogin(){
-  if(session)return true;
-  if(!dialog.open)dialog.showModal();
-  return false;
+ function identity(name){
+  byId('accountName').textContent=name||'Guest';
+  byId('arenaActions').hidden=byId('boardActions').hidden=!!name;
+  byId('boardHint').textContent=name?'Signed in as '+name:'Sign in to compete on the global leaderboard.';
  }
- dialog.oncancel=e=>e.preventDefault();
- dialog.onclose=()=>{form.reset();requireLogin()};
- byId('authSwitch').onclick=()=>{
+ function showAccount(register){
+  if(busy||session)return;
+  pause();
+  if(!dialog.open)dialog.showModal();
+  setMode(register);
+ }
+ for(const place of ['arena','board']){
+  byId(place+'Login').onclick=()=>showAccount(false);
+  byId(place+'Register').onclick=()=>showAccount(true);
+ }
+ byId('closeAccount').onclick=()=>dialog.close();
+ dialog.oncancel=e=>{if(busy)e.preventDefault()};
+ dialog.onclose=()=>form.reset();
+ byId('authSwitch').onclick=()=>setMode(!signup);
+ function setMode(register){
   username.ariaInvalid='false';
-  signup=!signup;
-  byId('accountTitle').textContent=signup?'Create your account':'Sign in to play';
+  signup=register;
+  byId('accountTitle').textContent=signup?'Create your account':'Sign in';
+  byId('rankHint').textContent=g.started&&!g.expired?'This guest run stays local. Your next run will be ranked.':'Save your best score on the global leaderboard.';
   byId('authSubmit').textContent=signup?'Register':'Sign in';
   byId('authSwitch').textContent=signup?'Already registered? Sign in':'Create an account';
   byId('password').autocomplete=signup?'new-password':'current-password';
@@ -95,11 +108,10 @@ const leaderboard = (() => {
     {email:name+'@players.vectorhunt.invalid',password:byId('password').value});
    if(!result.access_token||!result.user?.id){error.textContent='No session returned. Check the email confirmation settings.';return}
    session=result;
-   byId('accountName').textContent=name;
-
-   msg('Signed in · Ready to play');
+   identity(name);
+   msg(g.started&&!g.expired?'Guest run · Ranking starts next run':'Ready for ranked play');
    dialog.close();
-   byId('start').focus({preventScroll:true});
+   byId(byId('leaderboard').open?'closeBoard':'start').focus({preventScroll:true});
   }catch(err){
    if(signup&&err.taken&&err.status!==429){
     if(username.value.toLowerCase()!==name)return;
@@ -119,7 +131,11 @@ const leaderboard = (() => {
   return request('/functions/v1/hyper-worker',body,session.access_token);
  }
  async function begin(){
-  if(!requireLogin())return null;
+  if(!session){
+   ticket=null;moves=[];cycles=0;failed=false;
+   msg('Guest run · Scores stay local');
+   return crypto.getRandomValues(new Uint32Array(1))[0]||42;
+  }
   msg('Starting game…');
   await queue;
   try{
@@ -129,10 +145,9 @@ const leaderboard = (() => {
    msg('Score tracking on');return data.seed;
   }catch(err){
    if(err.status===401||err.status===403){
-    session=null;ticket=null;byId('accountName').textContent='';
-    if(signup)byId('authSwitch').click();
-    byId('accountError').textContent='Please sign in again.';
-    requireLogin();
+    session=null;ticket=null;identity(null);
+    msg('Session expired. Sign in or start again as a guest.');
+    return null;
    }
    msg(err.status===429?'Wait 3 seconds before starting again.':'Could not start. Check your connection and retry.');
    return null;
@@ -161,5 +176,5 @@ const leaderboard = (() => {
     err.status===422?'Replay rejected · Local play only':'Connection lost · Score not saved. Local play only');
   });
  }
- return {loadBoard,begin,step,requireLogin,cycled(){cycles=(cycles+1)%12}};
+ return {loadBoard,begin,step,cycled(){if(ticket)cycles=(cycles+1)%12}};
 })();

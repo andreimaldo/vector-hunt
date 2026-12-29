@@ -63,3 +63,19 @@
 #intro.finished{background:white;padding:20px 28px;border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 35px #20385522}
 #time.urgent{color:#ce2839}
 @media(max-width:500px){#intro.finished{padding:10px}#endRun{margin-bottom:8px}#endRun b{font-size:18px}}
+#accountRow,#boardAccount{display:flex;align-items:center;flex-wrap:wrap;gap:8px;background:#f2f6ff;color:#485d7a;border-bottom:1px solid var(--line)}
+#boardAccount{padding:12px 20px;font-size:13px;border-top:1px solid var(--line)}
+#accountName{font-size:13px}
+#sync,#boardHint{flex:1 1 140px;margin:0;text-align:left;overflow-wrap:anywhere}
+.authActions{display:flex;gap:7px;margin-left:auto}
+#accountRow .authActions button,#boardAccount .authActions button{padding:8px 14px;font-size:13px;color:#174ccd;border-color:#bbcff9}
+#accountRow #arenaRegister,#boardAccount #boardRegister{background:var(--blue);border-color:var(--blue);color:white}
+.authActions button:hover{filter:brightness(.94)}
+#account #closeAccount{position:absolute;right:14px;top:14px;width:32px;height:32px;padding:0;font-size:22px;color:var(--muted)}
+#account::backdrop{backdrop-filter:blur(3px)}
+@media(max-width:475px){
+ #accountRow,#boardAccount{padding:10px 12px}
+ #sync,#boardHint{order:2;flex-basis:100%}
+ #boardAccount .authActions{margin:0;width:100%}
+ #boardAccount .authActions button{flex:1}
+}

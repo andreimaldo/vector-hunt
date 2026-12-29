@@ -212,7 +212,7 @@ function chart(){
 }
 let opening=false;
 async function start(){
- if(opening||!leaderboard.requireLogin())return;
+ if(opening||document.querySelector('dialog[open]'))return;
  if(!g.started||g.expired){
   opening=true;$('start').disabled=true;
   const value=await leaderboard.begin();
@@ -274,4 +274,4 @@ function frame(t){
 }
 new ResizeObserver(()=>{network();chart()}).observe($('graph'));
 new ResizeObserver(chart).observe($('plot'));
-hud();paint();chart();network();leaderboard.requireLogin();requestAnimationFrame(frame);
+hud();paint();chart();network();requestAnimationFrame(frame);
