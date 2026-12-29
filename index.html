@@ -26,9 +26,9 @@ dialog{padding:25px;max-width:min(460px,92vw);border:none;border-radius:16px;col
 <div class="hint">Scroll to zoom · Drag to pan</div>
 <div class="metrics"><div>Architecture<b>24 → 8 → 5 → 1</b></div><div>Parameters<b>251</b></div><div>Weight updates<b id="updates">0</b></div><div>Survival value<b id="value">—</b></div></div></article>
 <section>
-<article class="card" id="arena"><div id="accountRow"><button id="login">Sign in / Register</button><strong id="accountName"></strong><span role="status" id="sync">Sign in before playing to rank.</span></div><div class="hud"><div><label>Level</label><b id="level">01</b></div><div><label>Time</label><b id="time">00:00</b></div><div><label>Balls</label><b id="balls">1 / 5</b></div><div><label>Clones</label><b id="clones">0</b></div><div><label>Total hits</label><b id="hits">0</b></div><div><label>Score</label><b id="points">0</b></div></div>
+<article class="card" id="arena"><div id="accountRow"><strong id="accountName"></strong><span role="status" id="sync">Sign in to play.</span></div><div class="hud"><div><label>Level</label><b id="level">01</b></div><div><label>Time left</label><b id="time">00:00</b></div><div><label>Balls</label><b id="balls">1 / 5</b></div><div><label>Clones</label><b id="clones">0</b></div><div><label>Total hits</label><b id="hits">0</b></div><div><label>Score</label><b id="points">0</b></div></div>
 <div id="timers" role="group" aria-label="Timed weapons in seconds"></div>
-<div id="stage"><canvas id="field" width="1560" height="948" aria-label="Vector Hunt arena"></canvas><div id="prompt"><div id="intro"><button id="start"><i data-icon="play"></i><span id="action">Start game</span></button><small id="or">or use WASD or arrow keys</small></div><div id="clear" hidden>Level cleared!</div></div></div>
+<div id="stage"><canvas id="field" width="1560" height="948" aria-label="Vector Hunt arena"></canvas><div id="prompt"><div id="intro"><div id="endRun" hidden><b>Time’s up</b><div id="summary"></div></div><button id="start"><i data-icon="play"></i><span id="action">Start game</span></button><small id="or">or use WASD or arrow keys</small></div><div id="clear" hidden>Level cleared!</div></div></div>
 <div class="row controls"><kbd>WASD</kbd> / <kbd>← ↑ ↓ →</kbd><span>Move & aim</span><kbd>Space</kbd><span>Cycle weapon</span><kbd>P</kbd><span>Pause</span><i data-icon="target"></i><small>Auto-fire</small></div></article>
 <article id="progress" class="card"><h2><i data-icon="trend"></i>AI progress<small class="push" id="trend">Survival time by level</small></h2><div id="plot"><canvas id="chart"></canvas><div id="empty"><span>Complete a level to see AI survival time</span></div></div></article>
 </section>
@@ -39,14 +39,16 @@ dialog{padding:25px;max-width:min(460px,92vw);border:none;border-radius:16px;col
 <footer><span id="dash"></span><span id="historyText">Learning continues across levels in this session.</span></footer>
 <div id="tip" hidden></div>
 <dialog id="account" aria-labelledby="accountTitle">
-<h2 id="accountTitle">Player account<button id="dismiss" class="push">Close</button></h2>
+<div class="accountBrand"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M1 5h10l10 15-10 15H1l10-15zm16 0h10l11 15-11 15H17l11-15z"/></svg><strong>VECTOR <span>HUNT</span></strong></div>
+<small class="credit">this game was vibe coded by Andrei Maldo</small>
+<h2 id="accountTitle">Sign in to play</h2>
 <form id="authForm">
-<label>Username<input id="username" autocomplete="username" required pattern="[A-Za-z0-9_]{3,20}" maxlength="20" autocapitalize="none" spellcheck="false"></label>
-<small>3–20 letters, digits or underscores. Names appear in lowercase on the global leaderboard.</small>
+<label>Username<input id="username" autofocus autocomplete="username" required pattern="[A-Za-z0-9_]{3,20}" title="Use 3–20 letters, digits or underscores" maxlength="20" autocapitalize="none" spellcheck="false"></label>
 <label>Password<input type="password" id="password" required minlength="8" autocomplete="current-password"></label>
-<small>At least 8 characters. Use a unique password. There is no email recovery.</small>
+<small id="createHint" hidden>Use 3–20 letters, digits or underscores for your public username and at least 8 characters for your password. There is no email recovery.</small>
 <p id="accountError" role="alert"></p>
-<div class="row"><button type="submit" value="login">Sign in</button><button type="submit" value="register">Register</button></div>
+<button type="submit" id="authSubmit">Sign in</button>
+<button type="button" id="authSwitch">Create an account</button>
 </form></dialog>
 <dialog id="leaderboard" aria-labelledby="boardTitle">
 <h2 id="boardTitle">Global top 100<button class="push" id="closeBoard">Close</button></h2>
@@ -56,7 +58,7 @@ dialog{padding:25px;max-width:min(460px,92vw);border:none;border-radius:16px;col
 <p>Clear every red ball to advance. Steer with <b>WASD</b> or the <b>arrow keys</b>. Press <b>P</b> to pause or resume. Your triangle fires automatically in its last direction. Hit a ball with a shot or the long tip.</p>
 <p>Collect the Tri-fire, Ring, and Fan icons for 16 seconds of weapon access. Colored squares below the stats show seconds left. <b>Space</b> cycles through available weapons. Double chevrons increase your firing rate until the next level.</p>
 <p>Destroy AI pickups by shooting or touching them. Balls can remove your pickups too. A shield absorbs shots. The long tip kills through a full shield. Phase blocks shots, but the tip still works. Boost triples speed. Clone creates another ball, up to five at once.</p>
-<p>Clear levels quickly and prevent clones to score more. Tip kills earn up to a 25% bonus. Points accumulate across levels. Sign in before starting to submit scores. A new run replaces any other active run on your account. Reload to end your session and sign out.</p>
+<p>Clear levels quickly and prevent clones to score more. Tip kills earn up to a 25% bonus. Points accumulate across levels. Sign-in is required. Clear the arena before the clock reaches zero. The limit drops from 30 seconds to 20 by level 11, then rises gradually to 35 as the AI speeds up. Time runs only during active play. When time runs out, your run ends with the points from completed levels. A new run replaces any other active run on your account. Reload to end your session and sign out.</p>
 <p>All balls share a network. Hover over its nodes and connections to inspect them. Thicker lines mean stronger weights. Gold highlights large updates.</p>
-<p>The graph tracks time until the last ball falls. Longer survival can reflect learning, tougher levels, cloning or how you play. Reloading resets the session.</p></dialog>
+<p>The graph tracks time until the last ball falls. Longer survival can reflect learning, tougher levels, cloning or how you play. A new run resets the AI.</p></dialog>
 <script src="game.js"></script><script src="config.js"></script><script src="leaderboard.js"></script><script src="ui.js"></script></body></html>

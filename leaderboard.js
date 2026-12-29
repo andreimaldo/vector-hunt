@@ -43,39 +43,32 @@ const leaderboard = (() => {
  };
  byId('closeBoard').onclick=()=>byId('leaderboard').close();
  const msg=text=>byId('sync').textContent=text;
- const login=byId('login'),dialog=byId('account'),form=byId('authForm');
- let lastVerified=0,session=null,ticket=null,queue=Promise.resolve(),moves=[],cycles=0,failed=false,busy=false;
- if(!configured){login.hidden=true;msg('Local play · Leaderboard not connected')}
- login.onclick=async()=>{
-  login.disabled=true;
-  msg('Checking leaderboard…');
-  try{
-   const headers={apikey:key};
-   const [settings,board,verifier]=await Promise.all([
-    fetch(url+'/auth/v1/settings',{headers,signal:AbortSignal.timeout(10000)}),
-    fetch(url+'/rest/v1/rpc/vh_top100',{method:'HEAD',headers,signal:AbortSignal.timeout(10000)}),
-    fetch(url+'/functions/v1/hyper-worker',{method:'OPTIONS',headers,signal:AbortSignal.timeout(10000)})
-   ]);
-   const auth=await settings.json();
-   if(login.hidden)return;
-   if(!settings.ok||!auth.mailer_autoconfirm||!board.ok||!verifier.ok){
-    msg('Leaderboard setup pending · Local play available');
-    return;
-   }
-   msg('Sign in before playing to rank.');
-   dialog.showModal();
-  }catch{if(!login.hidden)msg('Leaderboard unavailable · Local play available')}
-  finally{login.disabled=false}
+ const dialog=byId('account'),form=byId('authForm');
+ let lastVerified=0,session=null,ticket=null,queue=Promise.resolve(),moves=[],cycles=0,failed=false,busy=false,signup=false;
+ function requireLogin(){
+  if(session)return true;
+  if(!dialog.open)dialog.showModal();
+  return false;
+ }
+ dialog.oncancel=e=>e.preventDefault();
+ dialog.onclose=()=>{form.reset();requireLogin()};
+ byId('authSwitch').onclick=()=>{
+  signup=!signup;
+  byId('accountTitle').textContent=signup?'Create your account':'Sign in to play';
+  byId('authSubmit').textContent=signup?'Register':'Sign in';
+  byId('authSwitch').textContent=signup?'Already registered? Sign in':'Create an account';
+  byId('password').autocomplete=signup?'new-password':'current-password';
+  byId('password').value='';
+  byId('createHint').hidden=!signup;
+  byId('accountError').textContent='';
+  byId('username').focus();
  };
- byId('dismiss').onclick=()=>dialog.close();
- dialog.onclose=()=>form.reset();
- dialog.oncancel=e=>{if(busy)e.preventDefault()};
  form.onsubmit=async e=>{
   e.preventDefault();
   if(busy)return;
   busy=true;
   const name=byId('username').value.toLowerCase();
-  const signup=e.submitter?.value==='register';
+
   const error=byId('accountError');
   const buttons=dialog.querySelectorAll('button');
   buttons.forEach(b=>b.disabled=true);
@@ -83,12 +76,13 @@ const leaderboard = (() => {
   try{
    const result=await request(signup?'/auth/v1/signup':'/auth/v1/token?grant_type=password',
     {email:name+'@players.vectorhunt.invalid',password:byId('password').value});
-   if(!result.access_token){error.textContent='No session returned. Check the email confirmation settings.';return}
+   if(!result.access_token||!result.user?.id){error.textContent='No session returned. Check the email confirmation settings.';return}
    session=result;
    byId('accountName').textContent=name;
-   login.hidden=true;
+
    msg('Signed in · Ready to play');
    dialog.close();
+   byId('start').focus({preventScroll:true});
   }catch(err){
    error.textContent=err.status===429?'Too many attempts. Please wait before retrying.':
     signup?'Registration failed. Check your connection or try another username.':'Sign-in failed. Check your connection, username and password.';
@@ -99,16 +93,25 @@ const leaderboard = (() => {
    session=await request('/auth/v1/token?grant_type=refresh_token',{refresh_token:session.refresh_token});
   return request('/functions/v1/hyper-worker',body,session.access_token);
  }
- function begin(){
-  login.hidden=true;
-  if(!session){msg('Local play · Reload to sign in');return null}
+ async function begin(){
+  if(!requireLogin())return null;
   msg('Starting game…');
-  return invoke({action:'start'}).then(data=>{
-   ticket=data.ticket;msg('Score tracking on');return data.seed;
-  }).catch(err=>{
-   msg(err.status===429?'Wait 3 seconds before starting again.':'Could not connect. Press Start to retry.');
+  await queue;
+  try{
+   const data=await invoke({action:'start'});
+   if(!data.ticket||!Number.isInteger(data.seed))throw Error('Invalid game session');
+   ticket=data.ticket;failed=false;moves=[];cycles=0;lastVerified=0;
+   msg('Score tracking on');return data.seed;
+  }catch(err){
+   if(err.status===401||err.status===403){
+    session=null;ticket=null;byId('accountName').textContent='';
+    if(signup)byId('authSwitch').click();
+    byId('accountError').textContent='Please sign in again.';
+    requireLogin();
+   }
+   msg(err.status===429?'Wait 3 seconds before starting again.':'Could not start. Check your connection and retry.');
    return null;
-  });
+  }
  }
  function step(game){
   if(!ticket||failed)return;
@@ -133,5 +136,5 @@ const leaderboard = (() => {
     err.status===422?'Replay rejected · Local play only':'Connection lost · Score not saved. Local play only');
   });
  }
- return {loadBoard,begin,step,cycled(){cycles=(cycles+1)%12}};
+ return {loadBoard,begin,step,requireLogin,cycled(){cycles=(cycles+1)%12}};
 })();

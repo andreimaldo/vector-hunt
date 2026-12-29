@@ -76,10 +76,12 @@ function weaponTimers(){
 }
 function hud(){
  weaponTimers();
- put('status',g.paused?'Paused':!g.started?'Ready':g.hit?'Cleared':'Playing');
+ put('status',g.expired?'Time’s up':g.paused?'Paused':!g.started?'Ready':g.hit?'Cleared':'Playing');
  $('status').style.setProperty('--dot',g.paused?'#eaa623':'#0eb182');
  put('level',pad(g.level-(g.hit?1:0)));put('balls',g.count+' / 5');put('clones',g.clones);put('hits',g.wins);put('points',g.score);
- put('time',pad(Math.floor(g.elapsed/60))+':'+pad(Math.floor(g.elapsed%60)));
+ const remaining=Math.max(0,Math.ceil((levelSeconds(g.level-(g.hit?1:0))*120-g.ticks)/120));
+ put('time','00:'+pad(remaining));
+ $('time').classList.toggle('urgent',remaining<=5&&!g.hit);
  put('updates',net.updates.toLocaleString());put('value',net.updates?clamp(net.a[3][0],-1,1).toFixed(3):'—');
  put('rate',rate(g).toFixed(2)+'×');put('s8','×'+g.boosts);
  put('dash','AI dash   ·   '+Math.round(dash_speed(g))+' px/s   ·   '+Math.round(dash_speed(g)*duration(g))+' px   ·   '+recharge(g).toFixed(2)+'s cooldown');
@@ -104,9 +106,13 @@ function hud(){
   if(el.children[2].textContent!==d)el.children[2].textContent=d;
   el.lastChild.style.width=(g.started?100*(1-b.dashWait/recharge(g)):0)+'%';
  }
- $('intro').hidden=!!g.started&&!g.paused;$('clear').hidden=!g.hit||!!g.paused;
- put('or',g.paused?'or press P to resume':'or use WASD or arrow keys');
- put('action',g.paused?'Resume':'Start game');
+ $('intro').hidden=!!g.started&&!g.paused&&!g.expired;
+ $('intro').classList.toggle('finished',g.expired);
+ $('endRun').hidden=!g.expired;
+ if(g.expired)put('summary','Level '+g.level+'  ·  Score '+g.score);
+ $('clear').hidden=!g.hit||!!g.paused;
+ put('or',g.expired?'New run starts at level 1':g.paused?'or press P to resume':'or use WASD or arrow keys');
+ put('action',g.expired?'Play again':g.paused?'Resume':'Start game');
 }
 const field=$('field').getContext('2d');
 function disc(c,x,y,r,col){c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fillStyle=col;c.fill()}
@@ -206,23 +212,23 @@ function chart(){
 }
 let opening=false;
 async function start(){
- if(opening)return;
- if(!g.started){
-  opening=true;
-  const seed=leaderboard.begin();
-  if(seed){
-   const value=await seed;
-   opening=false;
-   if(value===null){held.clear();g.keys=0;return}
-   const keys=g.keys;
-   Object.assign(g,newGame(value));reset_game(g);g.keys=keys;
-  }
-  opening=false;
+ if(opening||!leaderboard.requireLogin())return;
+ if(!g.started||g.expired){
+  opening=true;$('start').disabled=true;
+  const value=await leaderboard.begin();
+  opening=false;$('start').disabled=false;
+  if(value===null){held.clear();g.keys=0;return}
+  const keys=g.keys;
+  initialize();Object.assign(g,newGame(value));reset_game(g);g.keys=keys;
+  previousScore=0;records.length=0;acc=0;last=performance.now();
+  put('trend','Survival time by level');
+  put('historyText','Learning continues across levels in this session.');
+  chart();network();paint();
  }
  g.started=1;g.paused=+(document.hidden||!!document.querySelector('dialog[open]'));
  if(!g.paused)document.activeElement.blur();
  hud()}
-function pause(){held.clear();g.keys=0;g.paused=g.started;hud()}
+function pause(){held.clear();g.keys=0;g.paused=g.expired?0:g.started;hud()}
 $('start').onclick=start;
 $('help').onclick=()=>{pause();$('guide').showModal()};
 $('closeHelp').onclick=()=>$('guide').close();
@@ -235,7 +241,7 @@ function syncKeys(){
  for(const code of held)g.keys|=movement[code];
 }
 window.addEventListener('keydown',e=>{
- if(document.querySelector('dialog[open]')||e.metaKey||e.ctrlKey||e.altKey)return;
+ if(g.expired||document.querySelector('dialog[open]')||e.metaKey||e.ctrlKey||e.altKey)return;
  if(e.code==='KeyP'&&g.started){
   e.preventDefault();
   if(!e.repeat)g.paused?start():pause();
@@ -252,9 +258,12 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
 let previousScore=0,last=performance.now(),acc=0,uiTime=0;
 function frame(t){
  acc+=clamp((t-last)/1000,0,.1);last=t;
- if(g.started&&!g.paused){
+ if(g.started&&!g.paused&&!g.expired){
   while(acc>=STEP){
    let level=g.level,playing=!g.respawn;update(g,STEP);acc-=STEP;
+   if(g.expired){
+    held.clear();g.keys=0;acc=0;hud();network();break;
+   }
    if(playing)leaderboard.step(g);
    if(level!==g.level){put('clear','Level cleared!  +'+(g.score-previousScore));previousScore=g.score;records.push(g.elapsed);chart();hud()}
   }
@@ -265,4 +274,4 @@ function frame(t){
 }
 new ResizeObserver(()=>{network();chart()}).observe($('graph'));
 new ResizeObserver(chart).observe($('plot'));
-hud();paint();chart();network();requestAnimationFrame(frame);
+hud();paint();chart();network();leaderboard.requireLogin();requestAnimationFrame(frame);

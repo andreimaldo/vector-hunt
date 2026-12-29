@@ -38,6 +38,10 @@ function random01(g) {
    trainable bias. The linear output estimates safety in [-1,1]. */
 function magnitude(x) {return x<0?-x:x;}
 function initialize() {
+    net.w.forEach(layer=>layer.forEach(row=>row.fill(0)));
+    net.delta.forEach(layer=>layer.forEach(row=>row.fill(0)));
+    net.a.forEach(row=>row.fill(0));
+    net.loss=net.flash=net.updates=0;
     let seed=42;
     for(let l=0;l<3;l++) for(let j=0;j<units[l+1];j++)
         for(let i=0;i<units[l];i++) {
@@ -152,7 +156,12 @@ function place(g,i) {
     }
     g.items[i].life=-.2;
 }
+// Ease into the opening levels, then offset faster bots and shorter dash cooldowns.
+function levelSeconds(level){
+    return level<=11 ? 31-level : Math.min(35,20+Math.round((level-11)*.75));
+}
 function reset_game(g) {
+    g.ticks=0;g.expired=false;
     if(!g.level)g.level=1;
     g.player=vec(560,310);g.face=vec(1,0);
     g.elapsed=g.respawn=0;
@@ -359,7 +368,13 @@ function pickups(g,dt) {
     }
 }
 function update(g,dt) {
-    if(g.paused || !g.started) return;
+    if(g.paused || !g.started || g.expired) return;
+    const active=g.respawn<=0;
+    simulate(g,dt);
+    // Resolve all collisions on the final tick before calling time.
+    if(active && ++g.ticks>=levelSeconds(g.level)*120 && !g.hit)g.expired=true;
+}
+function simulate(g,dt){
     net.flash=clamp(net.flash-dt,0,1);
     if(g.respawn>0) {
         g.respawn-=dt;

@@ -46,3 +46,20 @@
  #showBoard{margin-left:35px}
  nav .pushHelp{margin-left:0}
 }
+#account{width:400px;padding:30px 32px 21px;border:1px solid #e5ebf7;box-shadow:0 20px 80px #162e5740}
+#account::backdrop{background:#14284877;backdrop-filter:blur(5px)}
+.accountBrand{display:flex;align-items:center;gap:7px;font:italic 1000 22px Arial;letter-spacing:-1px}
+.accountBrand svg{width:30px;height:30px;fill:var(--blue);stroke:none}
+#account .credit{margin-top:0}
+#account h2{border-top:1px solid var(--line);margin-top:20px;padding-top:16px}
+#account input{font-size:16px;font-weight:400}
+#account input:focus{outline:3px solid #235eeb22;border-color:var(--blue)}
+#account button{width:100%;padding:12px}
+#authSubmit{background:var(--blue);color:white}
+#authSwitch{margin-top:5px;border:none;color:var(--blue)}
+#endRun{margin-bottom:16px}
+#endRun b{font-size:24px}
+#summary{font-size:14px;margin-top:6px;color:var(--muted)}
+#intro.finished{background:white;padding:20px 28px;border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 35px #20385522}
+#time.urgent{color:#ce2839}
+@media(max-width:500px){#intro.finished{padding:10px}#endRun{margin-bottom:8px}#endRun b{font-size:18px}}
