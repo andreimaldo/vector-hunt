@@ -54,7 +54,7 @@ const leaderboard = (() => {
    const [settings,board,verifier]=await Promise.all([
     fetch(url+'/auth/v1/settings',{headers,signal:AbortSignal.timeout(10000)}),
     fetch(url+'/rest/v1/rpc/vh_top100',{method:'HEAD',headers,signal:AbortSignal.timeout(10000)}),
-    fetch(url+'/functions/v1/vector-hunt',{method:'OPTIONS',headers,signal:AbortSignal.timeout(10000)})
+    fetch(url+'/functions/v1/hyper-worker',{method:'OPTIONS',headers,signal:AbortSignal.timeout(10000)})
    ]);
    const auth=await settings.json();
    if(login.hidden)return;
@@ -97,7 +97,7 @@ const leaderboard = (() => {
  async function invoke(body){
   if(session.expires_at*1000<Date.now()+60000)
    session=await request('/auth/v1/token?grant_type=refresh_token',{refresh_token:session.refresh_token});
-  return request('/functions/v1/vector-hunt',body,session.access_token);
+  return request('/functions/v1/hyper-worker',body,session.access_token);
  }
  function begin(){
   login.hidden=true;

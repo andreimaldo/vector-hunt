@@ -1,4 +1,6 @@
 # Vector Hunt • Supabase setup
+ 
+The existing project already has the SQL and function deployed. Its function display name is vector-hunt and its URL ends in /functions/v1/hyper-worker. For this update, replace only leaderboard.js on GitHub Pages. Skip the initial setup below.
 
 The browser files are configured for the dedicated Vector Hunt project. Only its public URL and publishable key are included.
 
@@ -7,13 +9,13 @@ The browser files are configured for the dedicated Vector Hunt project. Only its
 1. Open [your Supabase dashboard](https://supabase.com/dashboard/project/kbigzfovsteszsrvzmbz). The browser configuration is already filled in.
 2. In Authentication, allow email/password signups and disable **Confirm Email** only in a dedicated game project. This affects everyone in the project. Do not enable anonymous sign-in for this implementation. The game uses Supabase Auth with an internal username alias and a UUID. Players cannot reset forgotten passwords by email. Leave the Auth signup and login rate limits enabled.
 3. In SQL Editor run the entire contents of `leaderboard.sql` once. This creates the private player table, a separate unlogged session guard, and two functions. Keep the Data API enabled for the public schema. Leave vector_hunt private. The leaderboard function is publicly readable. Only the Edge Function's service role can call the write function.
-4. Open **Edge Functions → Deploy a new function → Via Editor**. Name the function `vector-hunt`. Replace the sample in index.ts with all of `vector-hunt-dashboard.ts` from this folder and deploy. Keep JWT verification on. This combined copy needs no additional imports.
+4. Open **Edge Functions → Deploy a new function → Via Editor**. Use the URL slug `hyper-worker`. Replace the sample in index.ts with all of `vector-hunt-dashboard.ts` from this folder and deploy. Keep JWT verification on. This combined copy needs no additional imports.
 
 Alternatively, use the CLI instead of the dashboard. In a terminal at the extracted folder containing the supabase directory, use the Supabase CLI. Sign in on your own device.
 
 ```sh
 npx supabase login
-npx supabase functions deploy vector-hunt --project-ref kbigzfovsteszsrvzmbz
+npx supabase functions deploy hyper-worker --project-ref kbigzfovsteszsrvzmbz
 ```
 
 The hosted function reads its privileged key from Supabase's server environment. Never place secret or service role keys, passwords or CLI access tokens in the browser files, GitHub or chat.
