@@ -62,7 +62,7 @@ function hud(){
  weaponTimers();
  put('status',g.expired?'Time’s up':g.paused?'Paused':!g.started?'Ready':g.hit?'Cleared':'Playing');
  $('status').style.setProperty('--dot',g.paused?'#ffca6c':'var(--hot)');
- put('level',pad(g.level-(g.hit?1:0)));put('balls',g.count+' / 5');put('clones',g.clones);put('hits',g.wins);put('points',g.score);
+ put('level',pad(g.level-(g.hit?1:0)));put('balls',g.count+' / 5');put('clones',g.clones);put('hits',g.levelKills);put('points',g.score);
  const remaining=Math.max(0,Math.ceil((levelTicks(g.level)-g.ticks)/120));
  put('time',g.hit||remaining>15?'-':'00:'+pad(remaining));
  $('time').classList.toggle('urgent',remaining<=5&&!g.hit);
@@ -116,7 +116,7 @@ function directionMarker(c,b){
  c.save();
  c.translate(b.ball.x,b.ball.y);c.rotate(angle);
  c.beginPath();c.moveTo(R+10,-5);c.lineTo(R+17,0);c.lineTo(R+10,5);c.closePath();
- c.globalAlpha=.6;c.fillStyle='#ef404e';c.fill();c.restore();
+ c.globalAlpha*=.6;c.fillStyle=b.power===5?'#080808':'#ef404e';c.fill();c.restore();
 }
 function paint(now=performance.now()){
  const c=field;c.setTransform(2,0,0,2,-2*LEFT,-2*TOP);c.clearRect(LEFT,TOP,780,474);
@@ -130,14 +130,25 @@ function paint(now=performance.now()){
  const p=vertex(g,0),q=vertex(g,1),r=vertex(g,2);
  if(!g.started){disc(c,560,310,35,'#2466fc10');disc(c,560,310,26,'#2466fc10')}
  c.beginPath();c.moveTo(p.x,p.y);c.lineTo(q.x,q.y);c.lineTo(r.x,r.y);c.closePath();c.fillStyle=colors[g.weapon];c.fill();
- g.bots.forEach((b,i)=>{
-  if(!b.alive)return;const {x,y}=b.ball;
+ // Paint the original last so its double outline stays visible in a crowd.
+ for(let i=g.bots.length-1;i>=0;i--){
+  const b=g.bots[i];if(!b.alive)continue;
+  const {x,y}=b.ball,phase=b.power===5;
+  c.save();
+  if(i)c.globalAlpha=.2+.6*(1-(1-sat(b.life/b.total))**2);
   if(!g.started){disc(c,x,y,31,'#ff3d4b10');disc(c,x,y,23,'#ff3d4b13')}
   directionMarker(c,b);
-  c.globalAlpha=b.power===5?.7:1;disc(c,x,y,R,'#ef404e');c.globalAlpha=1;
-  c.fillStyle='white';c.font='bold 17px Arial';c.fillText(i+1,x,y+1);
+  disc(c,x,y,R,phase?'#fff':'#ef404e');
+  c.strokeStyle=phase?'#060606':'#930e25';c.lineWidth=phase?2:1.6;
+  for(const radius of i?[R]:[R,R+3.5]){
+   c.beginPath();c.arc(x,y,radius,0,2*Math.PI);
+   if(phase)c.setLineDash([radius*Math.PI*.12,radius*Math.PI*.08]);
+   c.stroke();
+  }
+  c.fillStyle=phase?'black':'white';c.font='bold 17px Arial';c.fillText(i+1,x,y+1);
   if(b.hp){let u=clamp(x-20,LEFT,WIDTH-40),v=y+(y<TOP+28?21:-25);c.fillStyle='#dce3ea';c.fillRect(u,v,40,4);c.fillStyle=colors[4];c.fillRect(u,v,40*b.hp/b.maxhp,4)}
- });
+  c.restore();
+ }
 }
 function surface(id){
  const el=$(id),{width:w,height:h}=el.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,3),c=el.getContext('2d');
@@ -150,7 +161,7 @@ function showTip(e,t){
  tip.textContent=t;tip.style.left=Math.max(0,Math.min(innerWidth-tip.offsetWidth-8,e.clientX+14))+'px';
  tip.style.top=Math.max(0,Math.min(innerHeight-tip.offsetHeight-6,e.clientY+14))+'px';
 }
-const inputNames=['Tip distance','Shot clearance','Wall safety','Pickup value','Power active','Dash action','Velocity X','Velocity Y','Aim X','Aim Y','Shot density','Dash cooldown','Shield HP','Power time','Phase','Nitro',...arr(8,(_,i)=>'Ally '+(1+(i>>1))+' '+(i%2?'Y':'X'))];
+const inputNames=['Tip distance', 'Shot clearance', 'Wall safety', 'Shot density', 'Velocity X', 'Velocity Y', 'Direction X', 'Direction Y', 'Dash action', 'Dash cooldown', 'Player X', 'Player Y', 'Original', 'Lifetime remaining', 'Shield HP', 'Phase', 'Nitro', 'Power time', 'Original X', 'Original Y', 'Original velocity X', 'Original velocity Y', 'Tip danger to original', 'Shot danger to original', 'Original shield HP', 'Original Phase', 'Original Nitro', 'Original Dash ready', 'Time to impact', 'Intercept X', 'Intercept Y', 'Interception feasibility', 'Defensive alignment', 'Existing cover', 'Nearest ally', 'Clone count', 'Shortest clone lifetime', 'Player pickup X', 'Player pickup Y', 'Denial priority', 'AI pickup X', 'AI pickup Y', 'Pickup value', 'Arrival advantage', 'Ally competition', 'Level time remaining', 'Melee aggression', 'Projectile pressure'];
 let zoom=1,panX=0,panY=0,drag=null,pointer=null;
 const graph=$('brain');
 // Level changes the artwork only. The graph continues to use real weights.
@@ -262,8 +273,8 @@ function network(){
  const level=displayLevel();
  const skin=networkSkin(level),cap=Math.min(w*.52,h*.245,142);
  const span=Math.max(12,h-cap-45),cy=cap+14+span/2;
- const pos=(l,j)=>({x:26+dx*l,y:cy+(j-(units[l]-1)/2)*[span/23,span*.83/7,span*.63/4,0][l],
- r:l===0?Math.max(1.6,Math.min(6,span/60)):l===3?11:Math.max(3,Math.min(8,span/24))});
+ const pos=(l,j)=>({x:26+dx*l,y:cy+(j-(units[l]-1)/2)*[span/47,span*.83/15,span*.63/7,0][l],
+ r:l===0?Math.max(1.6,Math.min(6,span/110)):l===3?11:Math.max(3,Math.min(8,span/42))});
  drawOrb(c,w,h,cap,skin);
  c.save();c.beginPath();c.rect(0,cap,w,h-cap);c.clip();
  const nodes=units.map((n,l)=>arr(n,(_,i)=>pos(l,i)));
@@ -278,7 +289,7 @@ function network(){
   const focus=hover&&((hover.l===l&&hover.i===i)||(hover.l===l+1&&hover.i===j));
   if(at&&!hover){let dist=Math.sqrt(closest(sub(a,at),sub(b,a)));if(dist<distance){distance=dist;edge={a,b,v,d,l,i,j}}}
   if(lit||focus)front.push([a.x,a.y,b.x,b.y,lit?'#ffc749':'#ffffff',1.25]);
-  else segment(c,a.x,a.y,b.x,b.y,hover?'#bbc9ed16':v>0?skin.hot+'88':skin.cool+'52',.38+Math.min(1.4,Math.abs(v)*1.7));
+  else segment(c,a.x,a.y,b.x,b.y,hover?'#bbc9ed16':v>0?skin.hot+'42':skin.cool+'27',.32+Math.min(.9,Math.abs(v)*1.5));
  }));
  front.forEach(a=>segment(c,...a));
  if(edge)segment(c,edge.a.x,edge.a.y,edge.b.x,edge.b.y,'#ffffff',2);
@@ -296,7 +307,7 @@ function network(){
    disc(c,x,y,r-1.2,'#100e22');
    if(r>2)disc(c,x,y,(r-1.6)*(.23+.77*power),v>=0?skin.hot:skin.cool);
   }
- });c.textAlign='center';c.font='bold 11px monospace';c.fillStyle='#e4e6ff';c.fillText(['24','8','5','1'][l],col[0].x,h-6)});
+ });c.textAlign='center';c.font='bold 11px monospace';c.fillStyle='#e4e6ff';c.fillText(String(units[l]),col[0].x,h-6)});
  c.restore();c.restore();
  if(pointer&&!drag)showTip(pointer,hover?(hover.l===0?inputNames[hover.i]:hover.l===3?'Survival value':'Hidden '+hover.l+' · Node '+(hover.i+1))+'\nActivation  '+net.a[hover.l][hover.i].toFixed(4):edge?'Layer '+(edge.l+1)+' · '+(edge.i+1)+' → '+(edge.j+1)+'\nWeight  '+edge.v.toFixed(5)+'\nChange  '+edge.d.toFixed(6):'');
 }
@@ -434,9 +445,9 @@ const notes=[
  'Sends 12 shots in a circle. Useful against balls on multiple sides.',
  'Fires five shots in a narrow arc to cover a moving target.',
  'Absorbs shots for up to 7 seconds. Your pointy tip breaks through.',
- 'Shots pass through for 3 seconds. Your tip can still hit the ball.',
+ 'Shots pass through the white ball. Your tip can still hit it.',
  'Double chevrons triple ball speed for 2 seconds. Dash waits until Nitro ends.',
- 'Creates one more ball, up to five. Each ball has its own dash.',
+ 'Any ball can create a fading defender. Hit the double outline to win.',
  'Collect lightning bolts to fire faster this level. The counter shows Upgrades gained.',
  'A numbered icon appears when that ball can dash. It disappears as the dash begins.',
  'Unboosted Pulse sets the baseline of 1.00×.'
@@ -479,11 +490,11 @@ function drawDemo(ms){
   }
   if(i>=8)for(let d=65+(t*4%1)*44;d<265;d+=44)disc(c,d,51,3,blue);
  }else if(i===4||i===5){
-  ship(48);c.globalAlpha=i===5?.45:1;ball(185);c.globalAlpha=1;
-  c.strokeStyle=colors[i];c.lineWidth=2.5;c.setLineDash(i===5?[5,4]:[]);c.beginPath();c.arc(185,51,22,0,Math.PI*2);c.stroke();c.setLineDash([]);
+  ship(48);if(i===5)disc(c,185,51,22,'white');else ball(185);
+  c.strokeStyle=i===5?"black":colors[i];c.lineWidth=2.5;c.setLineDash(i===5?[5,4]:[]);c.beginPath();c.arc(185,51,22,0,Math.PI*2);c.stroke();c.setLineDash([]);
   for(let x=68+t*54;x<(i===4?163:268);x+=54)disc(c,x,51,3,blue);
  }else if(i===7){
-  const d=48*Math.min(1,t*3);ball(140-d);ball(140+d);
+  const d=48*Math.min(1,t*3);ball(140-d);c.save();c.globalAlpha=.8-.6*t*t;ball(140+d);c.restore();
  }else{
   const x=40+200*(i===9?clamp((t-.25)*3,0,1):t);
   for(let j=-1;j<=1;j++)segment(c,x-19,51+7*j,x-45+Math.abs(j)*10,51+7*j,colors[i],2);

@@ -24,14 +24,14 @@ dialog{padding:25px;max-width:min(460px,92vw);border:none;border-radius:16px;col
 </g></svg><div class="brand"><div><strong>VECTOR <span>HUNT</span></strong></div><small>This game was vibecoded by Andrei Maldo</small></div><span class="push" id="status">Ready</span><button id="showAI" aria-label="AI details"><i data-icon="network"></i>AI</button><button id="help" class="pushHelp"><i data-icon="help"></i>How to play</button><button id="full" title="Full screen" aria-label="Full screen"><i data-icon="full"></i></button></nav></header>
 <main>
 <article id="network" class="card"><h2><i data-icon="network"></i>Neural network</h2>
-<div id="graph"><canvas id="brain" aria-label="Live 24, 8, 5, 1 neural network. Scroll to zoom and drag to pan."></canvas></div>
+<div id="graph"><canvas id="brain" aria-label="Live 48, 16, 8, 1 neural network. Scroll to zoom and drag to pan."></canvas></div>
 <div class="legend"><span><i style="background:var(--hot)"></i>Positive</span><span><i style="background:var(--cool)"></i>Negative</span><span><i style="background:#ffc749"></i>Updating</span></div>
 <div class="toolbar"><button id="minus" aria-label="Zoom out">−</button><b id="zoom">100%</b><button id="plus" aria-label="Zoom in">+</button><button id="fit" title="Reset view" aria-label="Reset network view"><i data-icon="fit"></i></button></div>
 <div class="hint">Scroll to zoom · Drag to pan</div>
-<div class="metrics"><div>Architecture<b>24 → 8 → 5 → 1</b></div><div>Parameters<b>251</b></div><div>Weight updates<b id="updates">0</b></div><div>Survival value<b id="value">—</b></div></div></article>
+<div class="metrics"><div>Architecture<b>48 → 16 → 8 → 1</b></div><div>Parameters<b>929</b></div><div>Weight updates<b id="updates">0</b></div><div>Survival value<b id="value">—</b></div></div></article>
 <section>
 <article class="card" id="arena"><div id="accountRow"><strong id="accountName">Guest</strong><span role="status" id="sync">Sign in to rank your scores.</span>
-<div class="authActions" id="arenaActions"><button id="arenaLogin">Sign in</button><button id="arenaRegister">Register</button></div></div><div class="hud"><div><label>Level</label><b id="level">01</b></div><div><label>Time left</label><b id="time">-</b></div><div><label>Balls</label><b id="balls">1 / 5</b></div><div><label>Clones</label><b id="clones">0</b></div><div><label>Total hits</label><b id="hits">0</b></div><div><label>Score</label><b id="points">0</b></div></div>
+<div class="authActions" id="arenaActions"><button id="arenaLogin">Sign in</button><button id="arenaRegister">Register</button></div></div><div class="hud"><div><label>Level</label><b id="level">01</b></div><div><label>Time left</label><b id="time">-</b></div><div><label>Balls</label><b id="balls">1 / 5</b></div><div><label>Clones created</label><b id="clones">0</b></div><div><label>Clone kills</label><b id="hits">0</b></div><div><label>Score</label><b id="points">0</b></div></div>
 <div id="stage"><canvas id="field" width="1560" height="948" aria-label="Vector Hunt arena"></canvas><div id="prompt"><div id="intro"><div id="endRun" hidden><b>Time’s up</b><div id="summary"></div></div><button id="start"><i data-icon="play"></i><span id="action">Start game</span></button><small id="or">or use WASD or arrow keys</small></div><div id="clear" hidden>Level cleared!</div></div></div>
 <div id="strip">
 <div class="rack"><div id="playerRack" role="group" aria-label="Player abilities"></div></div>
@@ -76,36 +76,40 @@ dialog{padding:25px;max-width:min(460px,92vw);border:none;border-radius:16px;col
 <div class="wrap"><table><thead><tr><th>#</th><th>User</th><th>Games played</th><th>Highest level</th><th>Highest score</th></tr></thead><tbody id="ranking"></tbody></table>
 <p id="boardMessage" role="status"></p></div></dialog>
 <dialog id="guide" aria-labelledby="guideTitle"><h2 id="guideTitle">How to play<button class="push" id="closeHelp">Close</button></h2>
-<div class="instructions"><p><strong>Clear every red ball before time runs out.</strong> You control the triangle. Shoot the balls or hit them with your long, pointed tip.</p>
-<h3 id="controls">Controls</h3>
+<div class="instructions"><p><strong>Hunt ball 1.</strong> Look for the double outline. Shoot the original or touch it with the long tip of your triangle to clear the level immediately. The remaining clones disappear.</p>
+<h3 id="move-and-aim">Move and aim</h3>
 <ul>
-<li><code>WASD</code> or <code>↑ ← ↓ →</code> — Move and aim. Hold two directions to move diagonally.</li>
-<li><code>Space</code> — Switch to the next weapon you’ve collected.</li>
-<li><code>P</code> — Pause or resume.</li>
+<li><code>WASD</code> or <code>↑ ← ↓ →</code> moves your triangle and aims your shots. Hold two directions to move diagonally.</li>
+<li><code>Space</code> cycles through your available weapons.</li>
+<li><code>P</code> pauses or resumes your run.</li>
 </ul>
-<p>Your triangle <strong>fires automatically</strong>. Release the keys to stand still and keep firing in the last direction you faced.</p>
+<p>You <strong>fire automatically</strong>. Release the keys to keep firing in the same direction while standing still.</p>
+<h3 id="get-past-the-clones">Get past the clones</h3>
+<p>Clones have a single outline and fade as they age. They can block shots, destroy your pickups and create more clones. <strong>Aim past them</strong> or wait for a fading defender to disappear. A new clone survives even if its parent vanishes.</p>
+<p>Clones last longer in later levels. The balls learn together from your current run. Try changing your approach if they start to anticipate your attacks.</p>
 <h3 id="pick-up-weapons">Pick up weapons</h3>
-<p>Start with <strong>Pulse</strong>, a single shot from your tip. Collect the cool-colored squares. Move over a weapon icon to unlock it for <strong>16 seconds</strong>, then press <code>Space</code> to equip it.</p>
+<p>Steer over the <strong>colored squares</strong> before the balls reach them. Press <code>Space</code> to equip a temporary weapon.</p>
 <ul>
-<li><strong>Tri-fire</strong> shoots from all three corners.</li>
-<li><strong>Ring</strong> fires 12 shots around you.</li>
-<li><strong>Fan</strong> spreads five shots in front of you.</li>
-<li><strong>Upgrade</strong> (lightning bolt) makes you fire faster until the level ends.</li>
+<li><strong>Pulse</strong> is always available and fires straight ahead.</li>
+<li><strong>Tri-fire</strong> shoots from every corner.</li>
+<li><strong>Ring</strong> shoots in all directions.</li>
+<li><strong>Fan</strong> spreads shots ahead of you.</li>
+<li><strong>Upgrade</strong> is the lightning bolt. It speeds up your fire for the rest of the level.</li>
 </ul>
-<p>The <strong>left side</strong> of the bar shows your fire rate, Upgrade count and weapons. An outline marks your equipped weapon. <strong>1.00×</strong> is the starting Pulse rate. Select an icon to see a demonstration.</p>
-<h3 id="outsmart-the-balls">Outsmart the balls</h3>
-<p>The <strong>right side</strong> shows each ball’s powers. Warm-colored circles are for the balls. Match each number to the ball in the arena.</p>
+<p>The <strong>left side of the bar</strong> shows fire rate relative to starting Pulse, Upgrades and weapons. The thick outline marks your active weapon. Select an icon for a demonstration.</p>
+<h3 id="deny-the-balls-their-powers">Deny the balls their powers</h3>
+<p>Shoot or touch the <strong>round pickups</strong> to destroy them. Each power belongs to the ball that collects it. Match the numbers on the <strong>right side of the bar</strong> to the balls in the arena.</p>
 <ul>
-<li><strong>Dash</strong> appears when the ball can dart away.</li>
-<li><strong>Shield</strong> absorbs shots. <strong>Phase</strong> lets shots pass through. Your pointed tip defeats both.</li>
-<li><strong>Nitro</strong> (double chevrons) triples the ball’s speed for 2 seconds.</li>
-<li><strong>Clone</strong> adds another ball, up to five at once. Shoot or touch the pickup before a ball reaches it.</li>
+<li><strong>Dash</strong> appears when that ball can burst forward.</li>
+<li><strong>Shield</strong> absorbs shots. The bar above the ball shows the health left.</li>
+<li><strong>Phase</strong> turns a ball white with a dashed black outline. Shots pass through it.</li>
+<li><strong>Nitro</strong> briefly boosts speed.</li>
+<li><strong>Clone</strong> lets any ball create a temporary defender while there’s room.</li>
 </ul>
-<h3 id="beat-the-clock">Beat the clock</h3>
-<p>A dash (<code>-</code>) under <strong>Time left</strong> means you have more than 15 seconds. The countdown appears at <strong>15 seconds</strong>. You get 50 seconds on level 1. Later levels gradually approach 38 seconds.</p>
-<p>If time runs out, your run ends. You keep the points from completed levels. The network turns redder as levels rise. A new run resets the AI’s learning.</p>
-<h3 id="earn-a-higher-score">Earn a higher score</h3>
-<p>Clear levels quickly and stop balls from cloning. Tip hits earn a bonus of up to <strong>25%</strong> when you finish a level.</p>
-<p><strong>Sign in or register before you start</strong> to join the global leaderboard. Guest scores stay on your device for the current session. If you sign in mid-game, ranking starts on your next run.</p>
+<p><strong>Your pointed tip defeats both Shield and Phase.</strong> Watch the small arrow beside each ball to see where it’s moving.</p>
+<h3 id="beat-the-clock-and-score">Beat the clock and score</h3>
+<p>A dash (<code>-</code>) hides the timer until the final countdown. Later levels give you less time. When time runs out, you keep points from completed levels.</p>
+<p><strong>Finish quickly and aim for the original.</strong> A tip finish earns a bonus. Killing clones slightly reduces your score. Letting them fade costs nothing.</p>
+<p><strong>Sign in or register before starting</strong> to rank on the global leaderboard. Guest scores stay in this tab. Signing in during a run makes your next run eligible. A new run resets the AI’s learning.</p>
 </div></dialog>
 <script src="game.js"></script><script src="config.js"></script><script src="leaderboard.js"></script><script src="ui.js"></script></body></html>
