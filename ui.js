@@ -79,8 +79,8 @@ function hud(){
  put('status',g.expired?'Time’s up':g.paused?'Paused':!g.started?'Ready':g.hit?'Cleared':'Playing');
  $('status').style.setProperty('--dot',g.paused?'#eaa623':'#0eb182');
  put('level',pad(g.level-(g.hit?1:0)));put('balls',g.count+' / 5');put('clones',g.clones);put('hits',g.wins);put('points',g.score);
- const remaining=Math.max(0,Math.ceil((levelSeconds(g.level-(g.hit?1:0))*120-g.ticks)/120));
- put('time','00:'+pad(remaining));
+ const remaining=Math.max(0,Math.ceil((levelTicks(g.level)-g.ticks)/120));
+ put('time',g.hit||remaining>15?'-':'00:'+pad(remaining));
  $('time').classList.toggle('urgent',remaining<=5&&!g.hit);
  put('updates',net.updates.toLocaleString());put('value',net.updates?clamp(net.a[3][0],-1,1).toFixed(3):'—');
  put('rate',rate(g).toFixed(2)+'×');put('s8','×'+g.boosts);

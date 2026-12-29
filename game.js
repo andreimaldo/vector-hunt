@@ -156,9 +156,12 @@ function place(g,i) {
     }
     g.items[i].life=-.2;
 }
-// Ease into the opening levels, then offset faster bots and shorter dash cooldowns.
-function levelSeconds(level){
-    return level<=11 ? 31-level : Math.min(35,20+Math.round((level-11)*.75));
+// Both client and verifier use the same whole-frame deadline at 120 Hz.
+function progressAt(level){
+    return Math.round((1-Math.exp(-.1*(level-1)))*1e9)/1e9;
+}
+function levelTicks(level){
+    return Math.round(120*(50-12*progressAt(level)));
 }
 function reset_game(g) {
     g.ticks=0;g.expired=false;
@@ -232,9 +235,32 @@ function feedback(g,b,hit,next) {
         }
     } else learn(b.prev,clamp(reward+.965*next,-1,1));
 }
-/* Evaluate 24 movement headings. Roll out the motion of visible projectiles,
+// Fixed rotation pairs keep 8 to 24 equally spaced headings consistent across runtimes.
+const turnPairs=[
+    [0.7071067812,0.7071067812],
+    [0.7660444431,0.6427876097],
+    [0.8090169944,0.5877852523],
+    [0.8412535328,0.5406408175],
+    [0.8660254038,0.5000000000],
+    [0.8854560257,0.4647231720],
+    [0.9009688679,0.4338837391],
+    [0.9135454576,0.4067366431],
+    [0.9238795325,0.3826834324],
+    [0.9324722294,0.3612416662],
+    [0.9396926208,0.3420201433],
+    [0.9458172417,0.3246994692],
+    [0.9510565163,0.3090169944],
+    [0.9555728058,0.2947551744],
+    [0.9594929736,0.2817325568],
+    [0.9629172873,0.2697967712],
+    [0.9659258263,0.2588190451]
+];
+/* Evaluate movement headings. Roll out the motion of visible projectiles,
    and prefer accessible letter items if the ball lacks a power. */
 function evade(g,b) {
+    const skill=progressAt(g.level);
+    const headings=8+Math.round(16*skill);
+    const [cos,sin]=turnPairs[headings-8];
     let choice=arr(24),next=0;
     let u=vec(1,0),tip=vertex(g,0);
     let best=-1e9,threat=sq(sub(tip,b.ball));
@@ -248,8 +274,8 @@ function evade(g,b) {
     for(let dash=0;dash<=ready;dash++) {
     u=vec(1,0);
         let speed=dash?dash_speed(g):(AI+54*difficulty(g))*(b.power==6?3:1);
-        let horizon=dash?duration(g):b.power==6?.145:.32;
-        for(let k=0;k<24;k++) {
+        let horizon=dash?duration(g):b.power==6?.145:(.12+.20*skill);
+        for(let k=0;k<headings;k++) {
             let v=mul(u,speed),p=add(b.ball,mul(v,horizon));
             let wall=sq(sub(bound(p,30),p));
             let future=add(tip,mul(g.pv,horizon*.18));
@@ -282,7 +308,7 @@ function evade(g,b) {
                 idx+=2;
             }
             let estimate=predict(x);
-            let value=116*x[0]+127*x[1]+115*seek+(42+34*difficulty(g))*estimate-18*x[10]+dash*(95*urgency-35)-.42*wall+
+            let value=116*x[0]+127*x[1]+115*seek+(15+61*skill)*estimate-18*x[10]+dash*(95*urgency-35)-.42*wall+
                 .035*dot(u,b.velocity)-.00049*sq(sub(p,vec(810,344)))+random01(g)*10;
             for(let m=0;m<MAX_BALLS;m++) if(g.bots[m].alive && g.bots[m]!=b)
                 value-=85*clamp(1-sq(sub(p,g.bots[m].ball))/15000,0,1);
@@ -293,7 +319,7 @@ function evade(g,b) {
                 next=estimate;
                 for(let i=0;i<24;i++) choice[i]=x[i];
             }
-            u=vec(.965925826*u.x-.258819045*u.y,.258819045*u.x+.965925826*u.y);
+            u=vec(cos*u.x-sin*u.y,sin*u.x+cos*u.y);
         }
     }
     feedback(g,b,0,next);
@@ -303,7 +329,7 @@ function evade(g,b) {
     let dash=choice[5]>0;
     if(dash) {b.dash=duration(g);b.dashWait=recharge(g);}
     b.example=1;predict(b.prev);
-    b.think=dash?duration(g):.16-.07*difficulty(g);
+    b.think=dash?duration(g):.30-.21*skill;
 }
 function finish(g,b,reason) {
     feedback(g,b,1,0);b.alive=0;g.wins++;
@@ -372,7 +398,7 @@ function update(g,dt) {
     const active=g.respawn<=0;
     simulate(g,dt);
     // Resolve all collisions on the final tick before calling time.
-    if(active && ++g.ticks>=levelSeconds(g.level)*120 && !g.hit)g.expired=true;
+    if(active && ++g.ticks>=levelTicks(g.level) && !g.hit)g.expired=true;
 }
 function simulate(g,dt){
     net.flash=clamp(net.flash-dt,0,1);
