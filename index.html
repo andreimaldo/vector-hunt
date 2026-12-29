@@ -1,47 +1,65 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Vector Hunt · Neural Arena</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f2f5fa;color:#15233d;font:14px Arial,Helvetica,sans-serif;--blue:#235eeb;--muted:#60718b;--line:#e0e6f0;font-variant-numeric:tabular-nums}button{font:inherit;cursor:pointer;border:1px solid #dbe2ed;border-radius:9px;background:white;color:inherit;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:9px 12px;font-weight:600}button:hover{background:#eef4ff;color:var(--blue)}svg{width:19px;height:19px;flex:none;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
-header{background:white;border-bottom:1px solid var(--line)}nav,main,footer{width:96%;max-width:1740px;margin:auto}nav,.row,h2,footer,.group{display:flex;align-items:center;gap:10px}nav{height:74px}nav strong{font:italic 1000 25px Arial;letter-spacing:-1.2px;-webkit-text-stroke:.7px}strong span,h2 svg{color:var(--blue)}#logo{width:37px;height:37px;fill:var(--blue);stroke:none}small,.small{font-size:12px;color:var(--muted)}.tag{font:bold 11px monospace;background:#edf2fa;padding:4px 6px;border-radius:5px;color:#52647d}.push{margin-left:auto}@media(max-width:955px){.pushHelp{margin-left:auto}}#status{display:flex;align-items:center;gap:8px;color:#52647d;margin-right:12px;font-size:13px}#status:before,.live:before{content:'';display:inline-block;width:7px;height:7px;background:var(--dot,#12b786);border-radius:50%;box-shadow:0 0 0 4px color-mix(in srgb,var(--dot,#12b786) 11%,transparent)}#full{padding:9px}
+header{background:white;border-bottom:1px solid var(--line)}nav,main{width:96%;max-width:1740px;margin:auto}nav,.row,h2,.group{display:flex;align-items:center;gap:10px}nav{height:74px}nav strong{font:italic 1000 25px Arial;letter-spacing:-1.2px;-webkit-text-stroke:.7px}strong span,h2 svg{color:var(--blue)}#logo{width:37px;height:37px;fill:var(--blue);stroke:none}small,.small{font-size:12px;color:var(--muted)}.tag{font:bold 11px monospace;background:#edf2fa;padding:4px 6px;border-radius:5px;color:#52647d}.push{margin-left:auto}@media(max-width:955px){.pushHelp{margin-left:auto}}#status{display:flex;align-items:center;gap:8px;color:#52647d;margin-right:12px;font-size:13px}#status:before,.live:before{content:'';display:inline-block;width:7px;height:7px;background:var(--dot,#12b786);border-radius:50%;box-shadow:0 0 0 4px color-mix(in srgb,var(--dot,#12b786) 11%,transparent)}#full{padding:9px}
 main{display:grid;grid-template-columns:1fr 2.65fr 1fr;gap:18px;margin-top:24px}section,aside{display:flex;flex-direction:column;gap:18px;min-width:0}.card{background:white;border:1px solid #dae2ee;border-radius:16px;box-shadow:0 3px 7px #203c7206;overflow:hidden}h2{font-size:16px;letter-spacing:-.35px;margin:0;padding:19px 17px;gap:8px;white-space:nowrap}h2 small{font-weight:400;letter-spacing:0}#network{display:flex;flex-direction:column;min-width:0}#network h2,.side h2{border-bottom:1px solid var(--line)}
-#graph{position:relative;flex:1;min-height:335px;overflow:hidden;cursor:grab;touch-action:none}#graph:active{cursor:grabbing}#graph canvas,#plot canvas{position:absolute;inset:0;width:100%;height:100%}.toolbar{display:flex;justify-content:center;align-items:center;gap:4px}.toolbar button{padding:5px;width:31px;height:31px;border-radius:7px;font-size:19px}.toolbar b{font:600 13px monospace;width:55px;text-align:center}.hint{text-align:center;font-size:12px;color:var(--muted);margin:10px 0 15px}.metrics{border-top:1px solid var(--line);padding:10px 16px 13px}.metrics div{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);padding:5px 0}.metrics b{color:#1d304d;font:600 13px monospace}.legend{display:flex;justify-content:center;gap:12px;font-size:11px;color:var(--muted);margin:4px 0 16px}.legend i{display:inline-block;width:12px;height:3px;border-radius:3px;vertical-align:middle;margin:0 4px 2px 0}
+#graph{position:relative;flex:1;min-height:335px;overflow:hidden;cursor:grab;touch-action:none}#graph:active{cursor:grabbing}#graph canvas{position:absolute;inset:0;width:100%;height:100%}.toolbar{display:flex;justify-content:center;align-items:center;gap:4px}.toolbar button{padding:5px;width:31px;height:31px;border-radius:7px;font-size:19px}.toolbar b{font:600 13px monospace;width:55px;text-align:center}.hint{text-align:center;font-size:12px;color:var(--muted);margin:10px 0 15px}.metrics{border-top:1px solid var(--line);padding:10px 16px 13px}.metrics div{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);padding:5px 0}.metrics b{color:#1d304d;font:600 13px monospace}.legend{display:flex;justify-content:center;gap:12px;font-size:11px;color:var(--muted);margin:4px 0 16px}.legend i{display:inline-block;width:12px;height:3px;border-radius:3px;vertical-align:middle;margin:0 4px 2px 0}
 #arena{border-color:#cdd9ea}.hud{display:flex;align-items:center;justify-content:space-between;padding:15px 4%;border-bottom:1px solid var(--line)}.hud div{display:grid;gap:4px}.hud label,.sub{font-size:10px;text-transform:uppercase;letter-spacing:1.35px;font-weight:700;color:var(--muted)}.hud b{font-size:22px;letter-spacing:-.6px}.hud div:first-child *{color:var(--blue)}.hud div:first-child{border-right:1px solid var(--line);padding-right:7%}
 #stage{position:relative;background:radial-gradient(#e3eaf6 1px,transparent 1.2px) center/19px 19px;aspect-ratio:780/474}#field{display:block;width:100%;height:100%}#prompt{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;white-space:nowrap}#start{color:white;background:var(--blue);box-shadow:0 5px 13px #255fef33;border:0;border-radius:11px;font-size:16px;min-width:155px;padding:14px 22px}#start:hover{background:#174ccd}#prompt small{display:block;margin-top:12px;background:#ffffffdd;color:#485d7a}#clear{background:white;padding:14px 22px;border:1px solid var(--line);border-radius:11px;font-size:20px;color:var(--blue);font-weight:bold}.controls{justify-content:center;border-top:1px solid var(--line);gap:6px;font-size:12px;color:#536580;padding:14px 4px;background:#fcfdff}.controls span{margin:0 14px 0 2px}kbd{font:600 13px Arial;background:white;border:1px solid #d4deeb;border-bottom-width:2px;border-radius:5px;padding:4px 6px;color:#354969}.controls svg{width:15px;color:var(--blue)}
-#progress{flex:1;display:flex;flex-direction:column}#progress h2{padding-bottom:7px}#plot{position:relative;flex:1;min-height:117px;margin:4px 16px 12px}#empty{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}#empty span{background:white;padding:6px;color:var(--muted);font-size:13px}#tip{position:fixed;z-index:4;background:#132440;color:white;border-radius:7px;padding:8px 10px;pointer-events:none;font:12px monospace;white-space:pre-line;line-height:1.6;max-width:260px}
-.side{padding:0 14px 10px;flex:1;display:flex;flex-direction:column}.side h2{margin:0 -14px 9px}.skill{position:relative;display:flex;align-items:center;gap:10px;min-height:42px;flex:1;padding:6px 8px;border:1px solid transparent;border-radius:9px;font-size:13px;font-weight:600}.skill.on{background:color-mix(in srgb,var(--color) 7%,white);border-color:color-mix(in srgb,var(--color) 28%,white);color:var(--color)}.skill em{width:26px;height:26px;display:grid;place-items:center;background:var(--color);color:white;font:bold 14px Arial;border-radius:6px}.skill small{margin-left:auto;font-size:12px;font-weight:500}.on small{color:var(--color);font-weight:600}.skill i,.bot i{position:absolute;bottom:1px;left:3%;height:3px;background:var(--color);border-radius:3px}.extra{border-top:1px solid var(--line);margin-top:8px;padding:12px 5px 4px;font-size:13px;color:var(--muted)}.extra b{color:#243853;margin-left:auto}.bot{position:relative;display:flex;align-items:center;font-size:12px;gap:6px;color:var(--muted);padding:7px 0}.bot b{background:#ee4956;border-radius:50%;display:grid;place-items:center;color:white;width:18px;height:18px}.bot i{background:#ef5560;left:0}.bot span{margin-left:auto}.side:last-child{flex:1.05}.side{flex-basis:auto}.side:last-child{flex-basis:auto}footer{justify-content:space-between;color:#718099;font-size:12px;padding:17px 1px 22px}
+#tip{position:fixed;z-index:4;background:#132440;color:white;border-radius:7px;padding:8px 10px;pointer-events:none;font:12px monospace;white-space:pre-line;line-height:1.6;max-width:260px}
+.side{padding:0 14px 10px;flex:1;display:flex;flex-direction:column}.side h2{margin:0 -14px 9px}.skill{position:relative;display:flex;align-items:center;gap:10px;min-height:42px;flex:1;padding:6px 8px;border:1px solid transparent;border-radius:9px;font-size:13px;font-weight:600}.skill.on{background:color-mix(in srgb,var(--color) 7%,white);border-color:color-mix(in srgb,var(--color) 28%,white);color:var(--color)}.skill em{width:26px;height:26px;display:grid;place-items:center;background:var(--color);color:white;font:bold 14px Arial;border-radius:6px}.skill small{margin-left:auto;font-size:12px;font-weight:500}.on small{color:var(--color);font-weight:600}.skill i,.bot i{position:absolute;bottom:1px;left:3%;height:3px;background:var(--color);border-radius:3px}.extra{border-top:1px solid var(--line);margin-top:8px;padding:12px 5px 4px;font-size:13px;color:var(--muted)}.extra b{color:#243853;margin-left:auto}.bot{position:relative;display:flex;align-items:center;font-size:12px;gap:6px;color:var(--muted);padding:7px 0}.bot b{background:#ee4956;border-radius:50%;display:grid;place-items:center;color:white;width:18px;height:18px}.bot i{background:#ef5560;left:0}.bot span{margin-left:auto}.side:last-child{flex:1.05}.side{flex-basis:auto}.side:last-child{flex-basis:auto}
 dialog{padding:25px;max-width:min(460px,92vw);border:none;border-radius:16px;color:inherit;line-height:1.55}dialog::backdrop{background:#14284466}dialog h2{padding:0;font-size:21px}dialog b{color:#235eeb}[hidden]{display:none!important}
 @media(max-width:1230px){main{grid-template-columns:minmax(222px,1fr) 2.4fr minmax(222px,1fr);gap:11px;margin-top:13px}section,aside{gap:11px}.side{padding:0 9px 9px}.side h2{margin:0 -9px 5px}h2{font-size:15px;padding:14px 11px}.skill{gap:7px;min-height:40px}.legend{gap:6px}.controls{gap:3px}.controls span{margin-right:4px}.hud b{font-size:19px}nav{height:62px}}
-@media(max-width:955px){main{grid-template-columns:1fr 1fr}section{grid-column:1/3;grid-row:1}#graph{min-height:390px}.side{flex:auto}#status{display:none}nav strong{font-size:19px}.controls{flex-wrap:wrap}footer{flex-wrap:wrap}}
+@media(max-width:955px){main{grid-template-columns:1fr 1fr}section{grid-column:1/3;grid-row:1}#graph{min-height:390px}.side{flex:auto}#status{display:none}nav strong{font-size:19px}.controls{flex-wrap:wrap}}
 @media(max-width:570px){main{display:flex;flex-direction:column}section{order:-1}aside{order:0}#network{order:1}nav .tag,.controls svg,.controls small{display:none}nav{gap:5px}nav button{font-size:12px;padding:9px 6px}#logo{width:28px}.hud label{font-size:9px}.hud b{font-size:16px}#start{font-size:13px;padding:10px;min-width:115px}#prompt small{font-size:10px}.controls{font-size:10px}kbd{padding:3px}.hud{padding:10px}.hud div:first-child{padding-right:4%}}
-#timers{display:flex;align-items:center;gap:5px;height:34px;padding:0 4%;background:#f4f7fc;border-bottom:1px solid var(--line)}
-#timers span{width:25px;height:25px;display:grid;place-items:center;border-radius:4px;font:bold 15px Arial;color:white;font-variant-numeric:tabular-nums}
+
+
 
 .controls{flex-wrap:wrap}
 </style><link href="leaderboard.css" rel="stylesheet"></head><body>
-<header><nav><svg id="logo" viewBox="0 0 40 40"><path d="M1 5h10l10 15-10 15H1l10-15zm16 0h10l11 15-11 15H17l11-15z"/></svg><div class="brand"><div><strong>VECTOR <span>HUNT</span></strong> <span class="tag">v5.0</span></div><small>this game was vibe coded by Andrei Maldo</small></div><span class="push" id="status">Ready</span><button id="showBoard">Leaderboard</button><button id="help" class="pushHelp"><i data-icon="help"></i>How to play</button><button id="full" title="Full screen" aria-label="Full screen"><i data-icon="full"></i></button></nav></header>
+<header><nav><svg id="logo" viewBox="0 0 40 40"><g fill="#2466FC" stroke="#000" stroke-width="2" stroke-linejoin="round">
+<path d="M3 2L34.176915 20 3 38Z"/>
+<circle cx="22.252054" cy="20" r="15"/>
+<path d="M3 2L34.176915 20 3 38Z" fill="none"/>
+</g></svg><div class="brand"><div><strong>VECTOR <span>HUNT</span></strong></div><small>This game was vibecoded by Andrei Maldo</small></div><span class="push" id="status">Ready</span><button id="showAI" aria-label="AI details"><i data-icon="network"></i>AI</button><button id="help" class="pushHelp"><i data-icon="help"></i>How to play</button><button id="full" title="Full screen" aria-label="Full screen"><i data-icon="full"></i></button></nav></header>
 <main>
 <article id="network" class="card"><h2><i data-icon="network"></i>Neural network</h2>
 <div id="graph"><canvas id="brain" aria-label="Live 24, 8, 5, 1 neural network. Scroll to zoom and drag to pan."></canvas></div>
-<div class="legend"><span><i style="background:#203855"></i>Positive</span><span><i style="background:#879cb7"></i>Negative</span><span><i style="background:#ef9912"></i>Updating</span></div>
+<div class="legend"><span><i style="background:var(--hot)"></i>Positive</span><span><i style="background:var(--cool)"></i>Negative</span><span><i style="background:#ffc749"></i>Updating</span></div>
 <div class="toolbar"><button id="minus" aria-label="Zoom out">−</button><b id="zoom">100%</b><button id="plus" aria-label="Zoom in">+</button><button id="fit" title="Reset view" aria-label="Reset network view"><i data-icon="fit"></i></button></div>
 <div class="hint">Scroll to zoom · Drag to pan</div>
 <div class="metrics"><div>Architecture<b>24 → 8 → 5 → 1</b></div><div>Parameters<b>251</b></div><div>Weight updates<b id="updates">0</b></div><div>Survival value<b id="value">—</b></div></div></article>
 <section>
 <article class="card" id="arena"><div id="accountRow"><strong id="accountName">Guest</strong><span role="status" id="sync">Sign in to rank your scores.</span>
 <div class="authActions" id="arenaActions"><button id="arenaLogin">Sign in</button><button id="arenaRegister">Register</button></div></div><div class="hud"><div><label>Level</label><b id="level">01</b></div><div><label>Time left</label><b id="time">-</b></div><div><label>Balls</label><b id="balls">1 / 5</b></div><div><label>Clones</label><b id="clones">0</b></div><div><label>Total hits</label><b id="hits">0</b></div><div><label>Score</label><b id="points">0</b></div></div>
-<div id="timers" role="group" aria-label="Timed weapons in seconds"></div>
 <div id="stage"><canvas id="field" width="1560" height="948" aria-label="Vector Hunt arena"></canvas><div id="prompt"><div id="intro"><div id="endRun" hidden><b>Time’s up</b><div id="summary"></div></div><button id="start"><i data-icon="play"></i><span id="action">Start game</span></button><small id="or">or use WASD or arrow keys</small></div><div id="clear" hidden>Level cleared!</div></div></div>
+<div id="strip">
+<div class="rack"><div id="playerRack" role="group" aria-label="Player abilities"></div></div>
+<div class="rack"><div id="aiRack" role="group" aria-label="Ball abilities"></div></div></div>
 <div class="row controls"><kbd>WASD</kbd> / <kbd>← ↑ ↓ →</kbd><span>Move & aim</span><kbd>Space</kbd><span>Cycle weapon</span><kbd>P</kbd><span>Pause</span><i data-icon="target"></i><small>Auto-fire</small></div></article>
-<article id="progress" class="card"><h2><i data-icon="trend"></i>AI progress<small class="push" id="trend">Survival time by level</small></h2><div id="plot"><canvas id="chart"></canvas><div id="empty"><span>Complete a level to see AI survival time</span></div></div></article>
 </section>
 <aside>
-<article class="side card"><h2><i data-icon="ship"></i>Player abilities</h2><div id="weapons" style="display:contents"></div><div class="extra row"><i data-icon="bolt"></i>Fire rate<b id="rate">1.00×</b></div></article>
-<article class="side card"><h2><i data-icon="ball"></i>AI abilities</h2><div id="powers" style="display:contents"></div><div id="bots" class="extra"></div></article>
-</aside></main>
-<footer><span id="dash"></span><span id="historyText">Learning continues across levels in this session.</span></footer>
+<article class="card leaders">
+<h2><svg viewBox="0 0 24 24"><path d="M6 3h12v6a6 6 0 0 1-12 0zM6 5H2q0 7 5 7m11-7h4q0 7-5 7m-5 3v5m-5 1h10"/></svg>Leaderboard<span class="topTag push">Top 10</span></h2>
+<div class="rankLine columns"><span>#</span><span>Player</span><span>Level</span><span>Score</span></div>
+<div id="miniRanks"></div><p id="miniMsg">Loading scores…</p>
+<button id="showBoard">Full leaderboard <span>→</span></button></article>
+<article class="card guideCard">
+<h2>Ability preview<div class="push"><button id="prevAbility" aria-label="Previous ability">‹</button><button id="nextAbility" aria-label="Next ability">›</button></div></h2>
+<div id="sample"><canvas width="560" height="206" id="demo"></canvas></div>
+<div id="about"><div id="abilityName"></div><p id="description"></p></div>
+</article></aside></main>
+
+
+<dialog id="aiDetails"><button id="closeAI">Close</button></dialog>
 <div id="tip" hidden></div>
 <dialog id="account" aria-labelledby="accountTitle">
-<div class="accountBrand"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M1 5h10l10 15-10 15H1l10-15zm16 0h10l11 15-11 15H17l11-15z"/></svg><strong>VECTOR <span>HUNT</span></strong></div>
-<small class="credit">this game was vibe coded by Andrei Maldo</small>
+<div class="accountBrand"><svg viewBox="0 0 40 40" aria-hidden="true"><g fill="#2466FC" stroke="#000" stroke-width="2" stroke-linejoin="round">
+<path d="M3 2L34.176915 20 3 38Z"/>
+<circle cx="22.252054" cy="20" r="15"/>
+<path d="M3 2L34.176915 20 3 38Z" fill="none"/>
+</g></svg><strong>VECTOR <span>HUNT</span></strong></div>
+<small class="credit">This game was vibecoded by Andrei Maldo</small>
 <button id="closeAccount" aria-label="Close account window">×</button>
 <h2 id="accountTitle">Sign in</h2><small id="rankHint"></small>
 <form id="authForm">
@@ -57,11 +75,37 @@ dialog{padding:25px;max-width:min(460px,92vw);border:none;border-radius:16px;col
 <div id="boardAccount"><span id="boardHint">Sign in to compete on the global leaderboard.</span><div class="authActions" id="boardActions"><button id="boardLogin">Sign in</button><button id="boardRegister">Register</button></div></div>
 <div class="wrap"><table><thead><tr><th>#</th><th>User</th><th>Games played</th><th>Highest level</th><th>Highest score</th></tr></thead><tbody id="ranking"></tbody></table>
 <p id="boardMessage" role="status"></p></div></dialog>
-<dialog id="guide"><h2>How to play<button class="push" id="closeHelp">Close</button></h2>
-<p>Clear every red ball to advance. Steer with <b>WASD</b> or the <b>arrow keys</b>. Press <b>P</b> to pause or resume. Your triangle fires automatically in its last direction. Hit a ball with a shot or the long tip.</p>
-<p>Collect the Tri-fire, Ring, and Fan icons for 16 seconds of weapon access. Colored squares below the stats show seconds left. <b>Space</b> cycles through available weapons. Double chevrons increase your firing rate until the next level.</p>
-<p>Destroy AI pickups by shooting or touching them. Balls can remove your pickups too. A shield absorbs shots. The long tip kills through a full shield. Phase blocks shots, but the tip still works. Boost triples speed. Clone creates another ball, up to five at once.</p>
-<p>Clear levels quickly and prevent clones to score more. Tip kills earn up to a 25% bonus. Points accumulate across levels. Play as a guest or sign in before starting a run to compete on the leaderboard. Signing in during guest play applies to the next run. Clear the arena before the clock reaches zero. The clock starts at 50 seconds on level 1 and gradually approaches 38 seconds. Time left shows a dash until the last 15 seconds. Time runs only during active play. When time runs out, your run ends with the points from completed levels. A new ranked run replaces any other active run on your account. Reload to end your session and sign out.</p>
-<p>All balls share a network. Hover over its nodes and connections to inspect them. Thicker lines mean stronger weights. Gold highlights large updates.</p>
-<p>The graph tracks time until the last ball falls. Longer survival can reflect learning, tougher levels, cloning or how you play. A new run resets the AI.</p></dialog>
+<dialog id="guide" aria-labelledby="guideTitle"><h2 id="guideTitle">How to play<button class="push" id="closeHelp">Close</button></h2>
+<div class="instructions"><p><strong>Clear every red ball before time runs out.</strong> You control the triangle. Shoot the balls or hit them with your long, pointed tip.</p>
+<h3 id="controls">Controls</h3>
+<ul>
+<li><code>WASD</code> or <code>↑ ← ↓ →</code> — Move and aim. Hold two directions to move diagonally.</li>
+<li><code>Space</code> — Switch to the next weapon you’ve collected.</li>
+<li><code>P</code> — Pause or resume.</li>
+</ul>
+<p>Your triangle <strong>fires automatically</strong>. Release the keys to stand still and keep firing in the last direction you faced.</p>
+<h3 id="pick-up-weapons">Pick up weapons</h3>
+<p>Start with <strong>Pulse</strong>, a single shot from your tip. Collect the cool-colored squares. Move over a weapon icon to unlock it for <strong>16 seconds</strong>, then press <code>Space</code> to equip it.</p>
+<ul>
+<li><strong>Tri-fire</strong> shoots from all three corners.</li>
+<li><strong>Ring</strong> fires 12 shots around you.</li>
+<li><strong>Fan</strong> spreads five shots in front of you.</li>
+<li><strong>Upgrade</strong> (lightning bolt) makes you fire faster until the level ends.</li>
+</ul>
+<p>The <strong>left side</strong> of the bar shows your fire rate, Upgrade count and weapons. An outline marks your equipped weapon. <strong>1.00×</strong> is the starting Pulse rate. Select an icon to see a demonstration.</p>
+<h3 id="outsmart-the-balls">Outsmart the balls</h3>
+<p>The <strong>right side</strong> shows each ball’s powers. Warm-colored circles are for the balls. Match each number to the ball in the arena.</p>
+<ul>
+<li><strong>Dash</strong> appears when the ball can dart away.</li>
+<li><strong>Shield</strong> absorbs shots. <strong>Phase</strong> lets shots pass through. Your pointed tip defeats both.</li>
+<li><strong>Nitro</strong> (double chevrons) triples the ball’s speed for 2 seconds.</li>
+<li><strong>Clone</strong> adds another ball, up to five at once. Shoot or touch the pickup before a ball reaches it.</li>
+</ul>
+<h3 id="beat-the-clock">Beat the clock</h3>
+<p>A dash (<code>-</code>) under <strong>Time left</strong> means you have more than 15 seconds. The countdown appears at <strong>15 seconds</strong>. You get 50 seconds on level 1. Later levels gradually approach 38 seconds.</p>
+<p>If time runs out, your run ends. You keep the points from completed levels. The network turns redder as levels rise. A new run resets the AI’s learning.</p>
+<h3 id="earn-a-higher-score">Earn a higher score</h3>
+<p>Clear levels quickly and stop balls from cloning. Tip hits earn a bonus of up to <strong>25%</strong> when you finish a level.</p>
+<p><strong>Sign in or register before you start</strong> to join the global leaderboard. Guest scores stay on your device for the current session. If you sign in mid-game, ranking starts on your next run.</p>
+</div></dialog>
 <script src="game.js"></script><script src="config.js"></script><script src="leaderboard.js"></script><script src="ui.js"></script></body></html>

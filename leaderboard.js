@@ -29,6 +29,10 @@ const leaderboard = (() => {
   try{
    const rows=await request('/rest/v1/rpc/vh_top100',{});
    if(id!==loadId)return;
+   const mini=byId('miniRanks');
+   mini.replaceChildren();
+   byId('miniMsg').hidden=rows.length>0;
+   byId('miniMsg').textContent=rows.length?'':'No games played yet.';
    for(const [index,row] of rows.slice(0,100).entries()){
     const tr=document.createElement('tr');
     for(const value of [index+1,row.username,row.games_played,row.highest_level,row.highest_score]){
@@ -37,10 +41,21 @@ const leaderboard = (() => {
      tr.append(td);
     }
     ranking.append(tr);
+    if(index<10){
+     const line=document.createElement('div');
+     line.className='rankLine';
+     for(const v of [index+1,row.username,row.highest_level,Number(row.highest_score).toLocaleString('en-US')]){
+      const cell=document.createElement('span');
+      cell.textContent=String(v);cell.title=String(v);line.append(cell);
+     }
+     mini.append(line);
+    }
    }
    message.hidden=rows.length>0;
    message.textContent=rows.length?'':'No games played yet.';
   }catch{
+   if(id!==loadId)return;
+   if(!byId('miniRanks').childElementCount)byId('miniMsg').textContent='Scores unavailable. Open the full list to retry.';
    message.textContent=configured?'Scores unavailable. Reopen the leaderboard to retry.':'Supabase is not configured yet.';
   }
  }
@@ -168,7 +183,7 @@ const leaderboard = (() => {
    ticket=data.ticket;lastVerified=Date.now();
    if(result){
     msg('Score verified · '+result.score);
-    if(byId('leaderboard').open)loadBoard();
+    loadBoard();
    }
   }).catch(err=>{
    failed=true;

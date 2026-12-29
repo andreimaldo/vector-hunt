@@ -79,3 +79,204 @@
  #boardAccount .authActions{margin:0;width:100%}
  #boardAccount .authActions button{flex:1}
 }
+/* Fixed viewport */
+body{height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr);--gap:clamp(8px,1vw,18px);--pad:clamp(8px,1.1vw,18px)}
+nav,main{width:97%;max-width:1900px}
+nav{height:clamp(50px,7.6dvh,72px)}
+main{display:grid;grid-template-columns: minmax(204px,17%) minmax(0,1fr) minmax(238px,19%);grid-template-rows:minmax(0,1fr);gap:var(--gap);margin:var(--gap) auto}
+section,aside{min-height:0;gap:var(--gap)}
+section{display:grid;grid-template-rows:minmax(0,1fr)}
+aside{display:grid;grid-template-rows:minmax(0,1fr) clamp(205px,31dvh,360px)}
+main h2,#aiDetails h2{padding:clamp(8px,1.4dvh,16px) var(--pad);font-size:15px}
+#showAI{display:none}
+#aiDetails{width:min(420px,96vw);padding:10px;background:#f2f5fa}
+#aiDetails #network{height:75dvh;margin:6px auto}
+#graph{min-height:0}
+#network .metrics{padding:9px var(--pad)}
+.metrics div,.metrics b{font-size:12px}
+.legend{gap:6px;font-size:10px;margin-bottom:10px}
+/* Size the playfield first. Only the stage may shrink on short screens. */
+main>section{display:flex;flex-direction:column;justify-content:center;gap:0}
+#arena{display:flex;flex-direction:column;min-height:0;flex:0 1 auto}
+#arena>*{flex:none}
+#arena>#stage{width:100%;aspect-ratio:780/474;flex:0 1 auto;min-height:0}
+#accountRow{padding:6px 3%;flex-wrap:nowrap}
+#accountRow .authActions button{padding:6px 11px;font-size:12px}
+.hud{padding:clamp(6px,1dvh,13px) 3%}
+.hud b{font-size:clamp(16px,2.4dvh,24px)}
+.hud label{letter-spacing:1px}
+#stage{aspect-ratio:auto;display:grid;place-items:center;min-height:0;container-type:size;background:#f5f8fd}
+#field{width:min(100cqw,164.55696cqh);height:auto;max-height:100%;aspect-ratio:780/474;background:radial-gradient(#dce5f4 1px,transparent 1.1px) center/18px 18px white;box-shadow:0 0 0 1px #dee7f4}
+.controls{padding:7px 2px;gap:5px;font-size:11px}
+.controls span{margin-right:6px}
+kbd{font-size:11px;padding:3px 5px}
+#strip{display:grid;grid-template-columns:1fr 1fr;background:#eff4fb;border-top:1px solid #d3dfee;container-type:inline-size;min-width:0}
+.tile,.mult{height:var(--sz);padding:0;gap:0;border:none;border-radius:4px;box-shadow:0 1px 3px #1b437225;overflow:hidden}
+.tile{width:calc(2.25 * var(--sz));background:white}
+.tile em,#abilityName em{display:grid;place-items:center;width:var(--sz);height:var(--sz);background:var(--ink);position:relative}
+.tile svg,#abilityName svg{width:73%;height:73%}
+.tile sup{position:absolute;right:0;bottom:0;background:#14213b;color:white;font:400 calc(.43 * var(--sz)) Arial;border-radius:3px;padding:0 1px}
+.tile strong{width:calc(var(--sz) * 1.25);height:100%;display:grid;place-items:center;font-size:calc(.405 * var(--sz));background:linear-gradient(var(--ink),var(--ink)) bottom left/var(--fill,0%) 2px no-repeat}
+.tile.equipped{outline:3px solid var(--ink);outline-offset:-3px}
+.mult,.mult:hover{width:var(--sz);background:#66758b;color:white;font-size:calc(.36 * var(--sz));letter-spacing:-.03em}
+.leaders,.guideCard{display:flex;flex-direction:column;padding:0 var(--pad) var(--pad)}
+aside h2{padding-inline:0}
+.topTag{font-size:10px;padding:5px 7px;background:#edf3ff;color:#235eeb;border-radius:6px;letter-spacing:.6px;text-transform:uppercase}
+.rankLine{display:grid;grid-template-columns:24px minmax(0,1fr) 15% 28%;gap:3px;align-items:center;font-size:clamp(11px,.94vw,14px);border-bottom:1px solid #edf1f7;font-weight:600}
+.rankLine span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.rankLine span:first-child{text-align:center;color:#697992}
+.rankLine span:nth-child(n+3){text-align:right}
+.rankLine span:nth-child(3){color:#65768e;font-weight:400}
+#miniRanks .rankLine span:last-child{color:#2055cd}
+#miniRanks .rankLine:nth-child(-n+3) span:first-child{background:#ffe9a6;color:#865000;border-radius:5px;line-height:1.5}
+#miniRanks .rankLine:nth-child(2) span:first-child{background:#e5ebf4;color:#485e7b}
+#miniRanks .rankLine:nth-child(3) span:first-child{background:#ffe1cd;color:#a0471c}
+.columns{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.35px;padding:4px 0 7px}
+#miniRanks{flex:1;display:grid;grid-template-rows:repeat(10,minmax(0,1fr))}
+#miniRanks:empty{display:none}
+#miniMsg{margin:auto;font-size:13px;text-align:center;color:var(--muted)}
+#showBoard{margin-top:1dvh;gap:10px;font-size:12px;color:var(--blue);border-color:#d8e5ff;background:#f4f8ff;padding:6px}
+#showBoard span{font-size:16px}
+.guideCard h2{padding-block:1dvh}
+.guideCard button{width:26px;height:26px;font-size:20px;padding:0;border-radius:7px}
+.guideCard button+button{margin-left:4px}
+#sample{flex:1;min-height:0;display:grid;place-items:center;container-type:size;background:radial-gradient(#d5e1f7 1px,transparent 1.1px) center/13px 13px #f3f7ff;border:1px solid #e4ecfa;border-radius:10px}
+#demo{width:min(100cqw,271cqh);height:auto}
+#abilityName{display:flex;align-items:center;gap:7px;font-size:14px;font-weight:bold;margin:10px 0 6px}
+#abilityName em{--sz:23px;color:white;border-radius:5px}
+#abilityName small{color:var(--muted);font-size:11px;font-weight:500}
+#description{margin:0;color:#50617a;font-size:clamp(12px,.95vw,14px);line-height:1.35;min-height:4.05em}
+@media(max-width:1150px),(max-height:680px){
+ .controls small,.controls svg,.hint{display:none}
+ .toolbar{margin:6px 0}.controls{gap:3px;font-size:10px}
+ main{margin-bottom:var(--gap)}
+ .metrics div{padding:3px 0}
+ .hud label{font-size:9px;letter-spacing:.3px}
+}
+@media(max-width:960px),(max-height:555px){
+ #showAI{display:inline-flex}
+ #status,.tag{display:none}
+ main{grid-template-columns:1fr minmax(224px,29%);grid-template-rows:minmax(0,1fr)}
+ section{grid-column:auto;grid-row:auto}
+
+ nav{height:48px;flex-wrap:nowrap;padding:0;gap:6px}
+ nav strong{font-size:19px}.brand small{font-size:10px}
+ nav button{font-size:11px;padding:6px;gap:2px}
+ .brand{flex:1}.pushHelp{margin:0}
+ #sync{font-size:10px;flex-basis:auto}
+ .hud{padding:6px}.hud div:first-child{padding-right:3%}
+ #accountRow{padding:4px 8px}
+ #accountRow .authActions button{padding:5px 8px}
+ #showBoard{margin-left:0}
+}
+@media(max-width:720px) and (orientation:portrait){
+ main{grid-template-columns:1fr;grid-template-rows:52% minmax(0,1fr)}
+ aside{grid-template-columns:1.08fr 1fr;grid-template-rows:minmax(0,1fr)}
+ .rankLine{grid-template-columns:16px minmax(0,1fr) 17% 28%;font-size:10px;gap:2px}
+ .columns{font-size:8px}
+ #sync{flex-basis:auto;order:0}
+ #showBoard{font-size:10px;padding:3px}
+ aside h2{font-size:12px;padding:9px 0;gap:3px}
+ .topTag{font-size:8px;padding:3px}
+ aside h2 svg,#showAI svg,.controls .row{display:none}
+ .guideCard button{width:20px;height:22px;font-size:15px}
+ #description{min-height:6em}
+ #abilityName small{display:none}
+ .controls span{margin-right:0}
+}
+@media(max-width:530px){
+ .hud label{letter-spacing:0;font-size:8px}
+ .hud b{font-size:14px}
+ #accountRow .authActions button{padding:5px;font-size:10px}
+ #logo{width:21px}nav strong{font-size:16px}
+ .brand small{font-size:8px}
+ #help{font-size:0;gap:0}
+ #full{padding:5px}
+ kbd{font-size:9px;padding:2px}
+
+}
+@media(max-height:555px) and (orientation:landscape){
+ main{grid-template-columns:1fr minmax(190px,28%)}
+ aside{grid-template-rows:55% minmax(0,1fr)}
+ .leaders,.guideCard{padding:0 6px 4px}
+ .rankLine{font-size:9px;grid-template-columns:15px 1fr 14% 26%;border:0}
+ .columns,.topTag,.controls,.guideCard small,.leaders h2 svg{display:none}
+ aside h2,.guideCard h2{font-size:11px;padding:3px 0}
+ #showBoard{font-size:10px;padding:0;margin:1px 0 0}
+ #accountRow .authActions button,nav button,#full{padding:3px;font-size:10px}
+ .guideCard button{height:18px;width:22px;font-size:16px}
+ #description{font-size:10px;min-height:0}
+ #abilityName{margin:2px 0;font-size:11px}
+ #abilityName em{--sz:14px}
+ nav{height:36px}.hud{padding:2px}.hud b{font-size:12px}
+}
+
+/* No vertical padding or reserved empty row in the ability strip. */
+.rack{display:flex;min-width:0;padding:0 .6cqw}
+.rack+.rack{border-left:1px solid #d3dfee}
+#playerRack,#aiRack{
+ --sz:min(2.9cqw,3.7dvh,32px);
+ display:flex;flex:1;align-content:center;align-items:center;
+ flex-wrap:nowrap;gap:0 .25cqw;min-width:0;
+}
+#aiRack{justify-content:flex-end}
+#strip:has(#aiRack>:nth-child(6)){grid-template-columns:44% 56%}
+#strip button,#strip strong{font-weight:400;letter-spacing:-.03em;white-space:nowrap}
+#strip .dashIcon{width:var(--sz)}
+#strip .mult strong{font-size:calc(.355 * var(--sz))}
+@media(max-width:720px){
+ #strip:has(#aiRack>:nth-child(6)) #aiRack,
+ #strip:has(#aiRack>:nth-child(6)) #playerRack{--sz:3.18cqw}
+}
+.tile,.mult{flex:none}
+.brand{display:flex;align-items:center;gap:15px;min-width:0}
+.brand small{border-left:1px solid #cbd6e6;padding-left:15px;white-space:normal}
+@media(max-width:960px){
+ .brand,.brand>div{gap:7px}
+ .brand small{padding-left:7px}
+}
+@media(max-width:720px){
+ #playerRack,#aiRack{--sz:3.8cqw}
+ .brand>div{flex-shrink:0}
+}
+@media(max-width:420px){
+ nav{gap:3px}
+ .brand{gap:4px}
+ .brand small{padding-left:4px;font-size:8px}
+ nav strong{font-size:14px}
+}
+@media(max-height:555px) and (orientation:landscape){
+ #playerRack,#aiRack{--sz:min(2.9cqw,4.4dvh)}
+}
+@media(max-width:960px),(max-height:555px){
+ main>#network{display:none}
+}
+
+#guide{padding:0;width:min(560px,94vw);max-height:88dvh;overflow:hidden}
+#guide[open]{display:flex;flex-direction:column}
+#guide h2{padding:14px 22px;border-bottom:1px solid var(--line);flex:none}
+#closeHelp{font-size:13px;padding:6px 12px}
+.instructions{overflow:auto;padding:18px 23px 22px;line-height:1.55;color:#394e6b}
+.instructions p,.instructions ul{margin:0 0 12px}
+.instructions :last-child{margin-bottom:0}
+.instructions h3{font-size:16px;margin:20px 0 7px;color:var(--blue)}
+.instructions ul{padding-left:20px}
+.instructions li{margin:6px 0}
+.instructions li::marker{color:#235eeb}
+.instructions strong{color:#182b47}
+.instructions code{white-space:nowrap;padding:2px 5px;border-radius:4px;border:1px solid #cdd9ea;background:#f3f7ff;color:#1a458c;font-size:13px}
+
+/* Silhouettes identify ownership even without color. */
+#aiRack .tile em,#abilityName.ballPower em{border-radius:50%}
+#aiRack .dashIcon{overflow:visible;border-radius:50%}
+#aiRack .tile sup{border-radius:50%;min-width:1.15em;line-height:1.15;text-align:center}
+#playerRack .tile em,#abilityName:not(.ballPower) em{border-radius:3px}
+#network{--hot:#5bdfff;--cool:#8d97dd;background:#0e1022;border-color:#25263a;color:#f4f5ff}
+#network h2{border-bottom:1px solid #ffffff20}
+#network h2 svg,#network .metrics b{color:var(--hot)}
+#network .metrics{border-top:1px solid #ffffff20}
+#network .metrics div,#network .hint,#network .legend{color:#c3c8dc}
+#network .legend{margin:10px 0}
+#network .toolbar button{background:#ffffff0c;border-color:#ffffff30;color:#e2e5ff}
+#network .toolbar button:hover{color:var(--hot);border-color:var(--hot)}
+#graph{background:#090b18}
