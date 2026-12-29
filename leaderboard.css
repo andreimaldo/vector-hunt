@@ -271,7 +271,7 @@ aside h2{padding-inline:0}
 #aiRack .dashIcon{overflow:visible;border-radius:50%}
 #aiRack .tile sup{border-radius:50%;min-width:1.15em;line-height:1.15;text-align:center}
 #playerRack .tile em,#abilityName:not(.ballPower) em{border-radius:3px}
-#network{--hot:#5bdfff;--cool:#8d97dd;background:#0e1022;border-color:#25263a;color:#f4f5ff}
+#network{background:#0e1022;border-color:#25263a;color:#f4f5ff}
 #network h2{border-bottom:1px solid #ffffff20}
 #network h2 svg,#network .metrics b{color:var(--hot)}
 #network .metrics{border-top:1px solid #ffffff20}
@@ -280,3 +280,93 @@ aside h2{padding-inline:0}
 #network .toolbar button{background:#ffffff0c;border-color:#ffffff30;color:#e2e5ff}
 #network .toolbar button:hover{color:var(--hot);border-color:var(--hot)}
 #graph{background:#090b18}
+
+/* The interface shares the level palette with the live network. */
+body {
+ --hot:#53deff; --cool:#8c99ee; --accent:#76e4ff;
+ --panel:#0e1b2f; --base:#060e1e; --ember:0;
+ --line:color-mix(in srgb,var(--hot) 20%,var(--panel));
+ --muted:color-mix(in srgb,var(--accent) 17%,#c5cadb);
+ --blue:var(--accent);
+ --raised:color-mix(in srgb,var(--hot) 10%,var(--panel));
+ --tint:color-mix(in srgb,var(--hot) 7%,transparent);
+ --edge:color-mix(in srgb,var(--hot) 37%,var(--panel));
+ --aura:color-mix(in srgb,var(--hot) 22%,transparent);
+ --light:#f7f8ff;
+ color:var(--light);
+ background:
+  radial-gradient(ellipse at 6% 0%,var(--aura),transparent 48%),
+  radial-gradient(ellipse at 98% 88%,var(--aura),transparent 46%),
+  linear-gradient(120deg,var(--base),#080815 55%,var(--base));
+}
+body::before{
+ content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;
+ background:radial-gradient(ellipse at 50% 115%,#fc632e55,transparent 56%);
+ opacity:var(--ember);
+}
+/* Keep the original white arena, overlays, pickup colors and ability buttons. */
+#stage,#strip{color:#15233d;--blue:#235eeb;--muted:#60718b;--line:#e0e6f0}
+header{
+ background:linear-gradient(105deg,var(--panel),var(--base) 63%,var(--panel));
+ border-color:var(--edge);box-shadow:0 2px 24px var(--tint);
+}
+#logo g,.accountBrand svg g{fill:var(--hot)}
+#logo,.accountBrand svg{filter:drop-shadow(0 0 7px var(--aura))}
+.brand span,.accountBrand span{color:var(--accent);text-shadow:0 0 18px var(--aura)}
+.brand small,#status{color:var(--muted);border-color:var(--edge)}
+#status::before{box-shadow:0 0 9px var(--dot)}
+.card,#network,#arena,dialog,#account,#aiDetails{
+ background:linear-gradient(145deg,var(--panel),var(--base) 105%);
+ border-color:var(--edge);color:var(--light);
+ box-shadow:inset 0 1px 0 var(--tint),0 8px 28px #02030c44,0 0 18px var(--tint);
+}
+#network h2,#network .metrics,#account h2,#guide h2,.instructions code{border-color:var(--line)}
+#network .metrics b,#network h2 svg,#network #zoom,.controls svg{color:var(--accent)}
+#network .metrics div,#network .hint,#network .legend,.controls,.controls small,#description{color:var(--muted)}
+#accountRow,#boardAccount,.controls{
+ color:var(--muted);background:var(--tint);border-color:var(--line)
+}
+.hud{background:linear-gradient(100deg,var(--raised),transparent 40%)}
+.hud b{color:var(--light)}
+.hud div:first-child *,#points{color:var(--accent);text-shadow:0 0 16px var(--aura)}
+#time.urgent{color:#ff8c86;text-shadow:0 0 9px #ff311c88}
+kbd,.instructions code{background:var(--raised);border-color:var(--edge);color:var(--light)}
+nav button,aside button,#network .toolbar button,dialog button,#showBoard,
+#accountRow .authActions button,#boardAccount .authActions button{
+ background:var(--raised);color:var(--accent);border-color:var(--edge)
+}
+#accountRow #arenaRegister,#boardAccount #boardRegister,#account #authSubmit{
+ background:var(--accent);border-color:var(--accent);color:#0a0c19;
+ box-shadow:0 0 14px var(--aura);
+}
+nav button:hover,aside button:hover,#network .toolbar button:hover,dialog button:hover,
+#showBoard:hover,#accountRow .authActions button:hover,#boardAccount .authActions button:hover{
+ color:white;background:var(--edge);border-color:var(--accent);box-shadow:0 0 12px var(--aura)
+}
+:is(header,aside,dialog,#network,#accountRow) button:focus-visible{
+ outline:2px solid var(--accent);outline-offset:2px
+}
+.topTag{background:var(--raised);color:var(--accent)}
+.rankLine{border-color:var(--line)}
+.rankLine span:first-child,.rankLine span:nth-child(3){color:var(--muted)}
+#miniRanks .rankLine span:last-child{color:var(--accent)}
+#miniRanks .rankLine:nth-child(1) span:first-child{background:var(--accent);color:#090a18}
+#miniRanks .rankLine:nth-child(2) span:first-child{background:var(--edge);color:var(--light)}
+#miniRanks .rankLine:nth-child(3) span:first-child{background:var(--raised);color:var(--accent)}
+#sample{
+ background:radial-gradient(var(--edge) .7px,transparent 1px) center/14px 14px,
+ radial-gradient(ellipse at center,var(--tint),transparent),var(--base);
+ border-color:var(--line)
+}
+#tip{background:var(--panel);color:var(--light);box-shadow:0 0 0 1px var(--edge),0 4px 16px #0006}
+dialog,#account,#aiDetails{outline:1px solid var(--edge);scrollbar-color:var(--edge) var(--base)}
+dialog::backdrop,#account::backdrop{background:#02030bc4;backdrop-filter:blur(4px)}
+#leaderboard th,#account input{background:var(--base);color:var(--light);border-color:var(--edge)}
+#leaderboard tbody tr:nth-child(even){background:var(--tint)}
+#leaderboard tbody tr.mine{background:var(--raised)}
+#account input:focus{outline:2px solid var(--accent)}
+#account #authSwitch{background:transparent;color:var(--accent)}
+#accountError{color:#ff9f98}
+.instructions{color:var(--muted)}
+.instructions strong{color:var(--light)}
+.instructions li::marker{color:var(--accent)}

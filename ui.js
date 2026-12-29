@@ -57,9 +57,11 @@ const pad=v=>String(v).padStart(2,'0');
 const put=(id,v)=>{let e=$(id);if(e.textContent!==String(v))e.textContent=v};
 const fmt=v=>v.toFixed(1)+'s';
 function hud(){
+ // The HUD stays visible on small screens even when the network is closed.
+ networkSkin(displayLevel());
  weaponTimers();
  put('status',g.expired?'Time’s up':g.paused?'Paused':!g.started?'Ready':g.hit?'Cleared':'Playing');
- $('status').style.setProperty('--dot',g.paused?'#eaa623':'#0eb182');
+ $('status').style.setProperty('--dot',g.paused?'#ffca6c':'var(--hot)');
  put('level',pad(g.level-(g.hit?1:0)));put('balls',g.count+' / 5');put('clones',g.clones);put('hits',g.wins);put('points',g.score);
  const remaining=Math.max(0,Math.ceil((levelTicks(g.level)-g.ticks)/120));
  put('time',g.hit||remaining>15?'-':'00:'+pad(remaining));
@@ -152,6 +154,7 @@ const inputNames=['Tip distance','Shot clearance','Wall safety','Pickup value','
 let zoom=1,panX=0,panY=0,drag=null,pointer=null;
 const graph=$('brain');
 // Level changes the artwork only. The graph continues to use real weights.
+function displayLevel(){return clamp(g.level-(g.hit?1:0),1,50)}
 let lastSkin;
 function networkSkin(level){
  if(lastSkin?.level===level)return lastSkin;
@@ -162,9 +165,15 @@ function networkSkin(level){
  }
  const hot=ramp([83,222,255],[209,106,255],[255,45,46]);
  const cool=ramp([140,153,238],[129,149,255],[255,152,95]);
- const panel=$('network');
- panel.style.setProperty('--hot',hot);panel.style.setProperty('--cool',cool);
- return lastSkin={level,t,hot,cool};
+ const accent=ramp([118,228,255],[229,161,255],[255,142,116]);
+ const base=ramp([6,14,30],[14,8,30],[19,5,12]);
+ const panel=ramp([14,27,47],[30,19,49],[41,15,25]);
+ const root=document.body.style;
+ for(const [key,value] of Object.entries({hot,cool,accent,base,panel})){
+  root.setProperty('--'+key,value);
+ }
+ root.setProperty('--ember',clamp((level-33)/17,0,1));
+ return lastSkin={level,t,hot,cool,accent};
 }
 function drawOrb(c,w,h,cap,{level,hot,cool}){
  const bg=c.createRadialGradient(w/2,cap*.52,0,w/2,cap*.52,h*.88);
@@ -250,7 +259,7 @@ function network(){
  if(!graph.clientHeight)return;
  const {w,h,c}=surface('brain'),dx=(w-52)/3;
  if(w<1||h<1)return;
- const level=clamp(g.level-(g.hit?1:0),1,50);
+ const level=displayLevel();
  const skin=networkSkin(level),cap=Math.min(w*.52,h*.245,142);
  const span=Math.max(12,h-cap-45),cy=cap+14+span/2;
  const pos=(l,j)=>({x:26+dx*l,y:cy+(j-(units[l]-1)/2)*[span/23,span*.83/7,span*.63/4,0][l],
@@ -446,13 +455,13 @@ for(const [id,offset] of [['prevAbility',-1],['nextAbility',1]]){
 function drawDemo(ms){
  const c=$('demo').getContext('2d'),i=currentDemo,t=ms/1700%1;
  c.setTransform(2,0,0,2,0,0);c.clearRect(0,0,280,103);
- const blue=colors[i<4?i:0],red='#ed4354';
+ const blue=['#639aff','#46c8ff','#b48aff','#36deb8'][i<4?i:0],red='#ff5862';
  const ship=x=>{c.fillStyle=blue;c.beginPath();c.moveTo(x+18,51);c.lineTo(x-12,39);c.lineTo(x-12,63);c.fill()};
  const ball=x=>disc(c,x,51,13,red);
  if(i===10){
   // Compare volley spacing on the same time and distance scales.
-  for(const [y,label,interval,color] of [[28,'Pulse',cooldown(0),colors[0]],[75,names[g.weapon],cooldown(g.weapon)/rate(g),colors[g.weapon]]]){
-   c.fillStyle='#334867';c.font='13px Arial';c.fillText(label,8,y+4);
+  for(const [y,label,interval,color] of [[28,'Pulse',cooldown(0),'#639aff'],[75,names[g.weapon],cooldown(g.weapon)/rate(g),lastSkin.accent]]){
+   c.fillStyle='#e5eafa';c.font='13px Arial';c.fillText(label,8,y+4);
    const spacing=interval*160;
    for(let x=69+(ms/1000%interval)*160;x<272;x+=spacing)disc(c,x,y,3,color);
   }
