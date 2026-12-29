@@ -11,16 +11,41 @@ target:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M
 trend:'<path d="M3 19h18M4 15l6-6 4 4 7-8m-6 0h6v6"/>',
 bolt:'<path d="M14 2 5 14h6l-1 8 9-13h-6z"/>',
 play:'<path d="M6 4v16l13-8z" fill="white" stroke="white"/>',
-dash:'<path d="m5 5 6 7-6 7m8-14 6 7-6 7" stroke-width="3"/>'
 };
 const svg=k=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+icons[k]+'</svg>';
 document.querySelectorAll('[data-icon]').forEach(i=>i.outerHTML=svg(i.dataset.icon));
 const colors=['#245ff0','#e8711a','#8845d8','#07865e','#04879d','#d23682','#ae7109','#7445c0','#e99a08','#405880'];
 const names=['Pulse','Tri-fire','Ring','Fan','Shield','Phase','Boost','Clone','Fire boost','Dash'];
 const desc=['Single shot from the nose','Shots from all three tips','12 shots in a circle','Five shots in a narrow fan','Absorbs shots for up to 7 seconds. The tip bypasses it.','Projectile immunity for 3 seconds','Triple speed for 2 seconds','Adds one ball, up to five','Increases fire rate for this level','A fast burst of movement'];
+// One 24-unit drawing for each sidebar badge and its arena pickup.
+const symbols=[
+ {d:'M1 12 Q10 5 15 5 A7 7 0 1 1 15 19 Q10 19 1 12Z',solid:true}, // Pulse
+ {d:'M12 12H22 M12 12L7 3.34 M12 12L7 20.66',width:3.2}, // Tri-fire
+ {d:'M21.5 12a9.5 9.5 0 1 1-19 0a9.5 9.5 0 1 1 19 0Z M16 12a4 4 0 1 1-8 0a4 4 0 1 1 8 0Z'}, // Ring
+ {d:'M2 12L18 2Q26 12 18 22Z',solid:true}, // Fan
+ {d:'M3 4Q8 7 12 2Q16 7 21 4Q21 17 12 22Q3 17 3 4Z'}, // Shield
+ {d:'M21 12a9 9 0 1 1-18 0a9 9 0 1 1 18 0Z',dash:[3.15,3.919]}, // Phase
+ {d:'M14 1L4 14H11L9 23L20 9H13Z',solid:true}, // Boost
+ {d:'M15 12a6.5 6.5 0 1 1-13 0a6.5 6.5 0 1 1 13 0Z M22 12a6.5 6.5 0 1 1-13 0a6.5 6.5 0 1 1 13 0Z'}, // Clone
+ {d:'M5 5L12 12L5 19M13 5L20 12L13 19',width:3}, // Fire boost
+ {d:'M21.5 8.5a6 6 0 1 1-12 0a6 6 0 1 1 12 0Z M6 9L2 13M9 14L2 21M14 17L10 21'} // Dash
+].map(icon=>({width:2.4,dash:[],...icon,path:new Path2D(icon.d)}));
+function badge(i){
+ const {d,solid,width,dash}=symbols[i];
+ return `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}" fill="${solid?'white':'none'}" stroke="${solid?'none':'white'}" stroke-width="${width}" stroke-dasharray="${dash.join(' ')||'none'}"/></svg>`;
+}
+function drawPickup(c,i,x,y){
+ const {path,solid,width,dash}=symbols[i];
+ c.save();
+ c.translate(x,y);c.scale(.75,.75);c.translate(-12,-12);
+ c.fillStyle=c.strokeStyle='white';
+ c.lineCap=c.lineJoin='round';c.lineWidth=width;c.setLineDash(dash);
+ if(solid)c.fill(path);else c.stroke(path);
+ c.restore();
+}
 for(const i of [0,1,2,3,8,9,4,5,6,7]){
  const slot=document.createElement('div'); slot.className='skill';slot.id='slot'+i;slot.title=desc[i];slot.style.setProperty('--color',colors[i]);
- slot.innerHTML='<em>'+(i<8?'1234ABCD'[i]:svg('dash'))+'</em>'+names[i]+'<small id="s'+i+'"></small><i id="bar'+i+'"></i>';
+ slot.innerHTML='<em>'+badge(i)+'</em>'+names[i]+'<small id="s'+i+'"></small><i id="bar'+i+'"></i>';
  $(i<4||i===8?'weapons':'powers').append(slot);
 }
 $('bots').innerHTML=arr(5,(_,i)=>'<div class="bot" id="b'+i+'"><b>'+(i+1)+'</b><label></label><span></span><i></i></div>').join('');
@@ -94,7 +119,7 @@ function paint(){
   if(i===8){
    for(let a of [x-11,x]){c.beginPath();c.moveTo(a,y-9);c.lineTo(a+9,y);c.lineTo(a,y+9);c.lineWidth=5;c.strokeStyle='#f9a811';c.stroke()}continue;
   }
-  c.beginPath();c.roundRect(x-10,y-10,20,20,4);c.fillStyle=colors[i];c.fill();c.fillStyle='white';c.fillText('1234ABCD'[i],x,y+1);
+  c.beginPath();c.roundRect(x-10,y-10,20,20,4);c.fillStyle=colors[i];c.fill();drawPickup(c,i,x,y);
  }
  for(let i=0;i<g.n;i++){let p=g.shots[i].p;disc(c,p.x,p.y,4,'#141f39')}
  const p=vertex(g,0),q=vertex(g,1),r=vertex(g,2);
