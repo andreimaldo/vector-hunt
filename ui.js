@@ -165,11 +165,11 @@ const inputNames=['Tip distance', 'Shot clearance', 'Wall safety', 'Shot density
 let zoom=1,panX=0,panY=0,drag=null,pointer=null;
 const graph=$('brain');
 // Level changes the artwork only. The graph continues to use real weights.
-function displayLevel(){return clamp(g.level-(g.hit?1:0),1,50)}
+function displayLevel(){return clamp(g.level-(g.hit?1:0),1,100)}
 let lastSkin;
 function networkSkin(level){
  if(lastSkin?.level===level)return lastSkin;
- const t=clamp((level-1)/49,0,1);
+ const t=clamp((level-1)/99,0,1);
  function ramp(a,b,d){
   const p=Math.min(1,t/.42),q=Math.max(0,(t-.42)/.58);
   return '#'+a.map((v,i)=>Math.round(v+(b[i]-v)*p+(d[i]-b[i])*q).toString(16).padStart(2,'0')).join('');
@@ -183,16 +183,16 @@ function networkSkin(level){
  for(const [key,value] of Object.entries({hot,cool,accent,base,panel})){
   root.setProperty('--'+key,value);
  }
- root.setProperty('--ember',clamp((level-33)/17,0,1));
+ root.setProperty('--ember',clamp((level-66)/34,0,1));
  return lastSkin={level,t,hot,cool,accent};
 }
 function drawOrb(c,w,h,cap,{level,hot,cool}){
  const bg=c.createRadialGradient(w/2,cap*.52,0,w/2,cap*.52,h*.88);
  bg.addColorStop(0,hot+'44');bg.addColorStop(.55,hot+'11');bg.addColorStop(1,'#090b18');
  c.fillStyle=bg;c.fillRect(0,0,w,h);
- const horns=clamp((level-1)/15,0,1);
- const cape=clamp((level-16)/17,0,1);
- const fire=clamp((level-33)/17,0,1);
+ const horns=clamp((level-1)/31,0,1);
+ const cape=clamp((level-32)/34,0,1);
+ const fire=clamp((level-66)/34,0,1);
  const time=g.elapsed;
  c.save();c.beginPath();c.rect(0,0,w,h);c.clip();c.translate(w/2,cap*.53);
  const k=Math.min(w/205,cap/110);c.scale(k,k);
